@@ -157,6 +157,24 @@ def keep_report(title):
     return "\n".join(lines)
 
 
+def close_crash_box(wait=0):
+    """Closes Android's "keeps stopping" box, which stays on top of the next start."""
+    end = time.time() + wait
+    while True:
+        shell("rm", "-f", "/sdcard/ui.xml", check=False)
+        shell("uiautomator", "dump", "/sdcard/ui.xml", check=False)
+        ui = shell("cat", "/sdcard/ui.xml", check=False)
+        button = re.search(r'text="Close app"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', ui)
+        if button and re.search("keeps stopping|has stopped", ui):
+            l, t, r, b = map(int, button.groups())
+            shell("input", "tap", str((l + r) // 2), str((t + b) // 2))
+            time.sleep(1)
+            return True
+        if time.time() >= end:
+            return False
+        time.sleep(0.5)
+
+
 def open_app(fresh=False):
     """Opens the app and says how that went. A freeze that is not the emulator's
     own graphics driver (seen on Android 10, absent on real phones) raises."""
@@ -172,6 +190,7 @@ def open_app(fresh=False):
         if gone >= 8:
             time.sleep(3)  # Android is still writing its report
             report = keep_report("not running. am start said: " + " ".join(started.split()))
+            close_crash_box(wait=3)
             return "crashed" if "Fatal signal" in report or "FATAL EXCEPTION" in report else "closed"
         if gone:
             time.sleep(0.5)
@@ -180,6 +199,13 @@ def open_app(fresh=False):
         shell("uiautomator", "dump", "/sdcard/ui.xml", check=False)
         if "Start free run" in shell("cat", "/sdcard/ui.xml", check=False):
             return "fine"
+        if close_crash_box():
+            # The log was cleared just before this start, so it shows whose box it was.
+            report = keep_report("a crash box covered the screen")
+            if "Fatal signal" in report or "FATAL EXCEPTION" in report:
+                return "crashed"
+            log("closed the box left by an earlier crash, starting again")
+            return open_app(fresh)
         time.sleep(0.5)
     adb("root", check=False)
     time.sleep(2)
