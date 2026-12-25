@@ -1,6 +1,6 @@
 # Training plan guide
 
-The app builds your plan from six answers: your goal, your 5K time today, your goal time, how much you run now, how many days you can run, and your race date if you have one.
+The app builds your plan from your goal distance, running experience, weight and height, 5K time today, goal time, how much you run now, how many days you can run, and your race date if you have one.
 
 The three tables below show the plans it makes for typical runners. **They are examples.** Your own plan uses your numbers, so create it in the app (Plan tab, "Create plan").
 
@@ -12,7 +12,7 @@ The three tables below show the plans it makes for typical runners. **They are e
 | **4** | Most people, and the best place to start |
 | 5 or 6 | Only if you already run that often |
 
-On top of the runs there are two leg strength sessions a week, about 25 minutes each.
+On top of the runs there are two strength sessions a week, about 25 minutes each: mostly legs, with core every other week.
 
 ## What each session does
 
@@ -28,10 +28,13 @@ On top of the runs there are two leg strength sessions a week, about 25 minutes 
 ## The rules that keep it safe
 
 - The weekly target goes up about 9% at a time, and every fourth week is about 20% lighter.
-- The long run grows by 1 km (5K) to 2.5 km (marathon) at most, and stops at about 3 hours 30.
+- The long run grows by 1 km (5K) to 2.5 km (marathon) at most, and stops at about 3 hours 30 (5 hours for an ultra).
 - Fast running stays near 15% of the week. A single fast rep lasts about 5 minutes at most.
 - If you run less than 16 km a week, the first weeks have one hard day instead of two.
-- The last weeks are lighter so you arrive fresh: 1 week for a 5K or 10K, 2 for a half, 3 for a marathon.
+- The last weeks are lighter so you arrive fresh: 1 week for a 5K or 10K, 2 for a half, 3 for a marathon or ultra.
+- New runners get smaller weekly increases, a lower peak and one hard day a week at first. Experienced runners get a higher peak.
+- With a body mass index of 30 or more, the plan also builds up gently and leaves out jumping exercises.
+- Ultra plans have one hard day a week, a second easy run the day after the long run (from 4 days a week), and long runs of up to 5 hours.
 - If your goal is too big for the time you have, the plan says so and aims for what is realistic.
 
 ## Example 1: 5K under 30 minutes

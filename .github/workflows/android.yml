@@ -73,6 +73,7 @@ jobs:
         include:
           - { api: 24, target: default, ram: 1536M }
           - { api: 29, target: default, ram: 1536M }
+          - { api: 30, target: default, ram: 2048M }
           - { api: 33, target: default, ram: 2048M }
           - { api: 36, target: google_apis, ram: 2048M }
     steps:

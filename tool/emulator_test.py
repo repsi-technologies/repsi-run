@@ -72,7 +72,7 @@ def find(pattern, wait=20, scroll=False, kind=None):
             if text == "Wait":
                 shell("input", "tap", *map(str, at))
         for item in seen:
-            if re.search(pattern, item[0]) and (kind is None or kind in item[1]):
+            if re.search(pattern, item[0], re.M) and (kind is None or kind in item[1]):
                 return item
         if time.time() > end:
             raise AssertionError(f"'{pattern}' is not on screen. Seen: {[s[0] for s in seen if s[0]]}")
@@ -84,6 +84,12 @@ def find(pattern, wait=20, scroll=False, kind=None):
 def swipe_up():
     w, h = SIZE
     shell("input", "swipe", str(w // 2), str(h * 6 // 10), str(w // 2), str(h * 3 // 10), "600")
+    time.sleep(0.7)
+
+
+def swipe_down():
+    w, h = SIZE
+    shell("input", "swipe", str(w // 2), str(h * 4 // 10), str(w // 2), str(h * 8 // 10), "300")
     time.sleep(0.7)
 
 
@@ -102,7 +108,19 @@ def hide_keyboard():
 
 
 def fill(pattern, value):
-    tap(pattern, scroll=True, wait=60, kind="EditText")
+    """Fields are filled from top to bottom. Older Androids do not report field
+    names, so there the first empty field on screen is the one."""
+    end = time.time() + 60
+    while True:
+        fields = [f for f in screen() if "EditText" in f[1] and f[3][3] - f[3][1] > 40]
+        match = [f for f in fields if re.search(pattern, f[0])] or [f for f in fields if not f[0]]
+        if match:
+            break
+        assert time.time() < end, f"no field for {pattern}"
+        swipe_up()
+    shell("input", "tap", *map(str, match[0][2]))
+    log(f"filling {pattern}")
+    time.sleep(1.2)
     shell("input", "text", value)
     time.sleep(0.5)
     hide_keyboard()
@@ -131,7 +149,7 @@ class Gps(threading.Thread):
 
 def kilometres():
     for text, *_ in screen():
-        match = re.search(r"(?:^|\n| )(\d+\.\d\d)(?:$|\n| )", text)
+        match = re.search(r"(?:^|\s)(\d+\.\d\d)(?:$|\s)", text)
         if match:
             return float(match.group(1))
     raise AssertionError("no distance on screen")
@@ -157,7 +175,7 @@ try:
     shot("first-start")
 
     log("--- plan")
-    tap(r"^Plan\b")
+    tap("Tab 2 of 4")
     tap("Create plan")
     tap("^Ultra$")
     find("How long is the ultra")
@@ -168,17 +186,23 @@ try:
     fill("Weight", "70")
     fill("Height", "172")
     fill("Your 5K time", "28:00")
+    fill("Goal time", "11:00")
     fill("Kilometres you run", "40")
+    shot("answers")
     tap("^Create plan$", scroll=True, wait=90)
     find("80 km ultra plan", wait=30)
     shot("calendar")
     find(r"^Today, ", scroll=True, wait=30)
     find(r"(Easy run|Long run|intervals|tempo|Back-to-back run|strength|rest day)")
-    tap("^Weeks", wait=5) if any(re.search("^Weeks", s[0]) for s in screen()) else None
+    shot("calendar-day")
+    for _ in range(3):
+        swipe_down()
+    tap("^Weeks")
+    find("^Week 1: ")
     shot("weeks")
 
     log("--- today")
-    tap(r"^Today\s*\n?Tab|^Today$|^Today\nTab")
+    tap("Tab 1 of 4")
     find("Tomorrow", scroll=True, wait=30)
     shot("today")
     tap("Exercises", scroll=True, wait=30)
@@ -189,8 +213,8 @@ try:
     shell("input", "keyevent", "4"); time.sleep(1)
 
     log("--- run")
-    shell("input", "swipe", str(SIZE[0] // 2), str(SIZE[1] * 3 // 10), str(SIZE[0] // 2), str(SIZE[1] * 8 // 10), "300")
-    time.sleep(1)
+    swipe_down()
+    swipe_down()
     tap("Start free run")
     button = tap("^Start run$", wait=60)
     started = time.time()
@@ -215,7 +239,7 @@ try:
     tap("^Finish$")
     find("Run finished")
     tap("^Save run$", scroll=True, wait=40)
-    tap(r"^Activity")
+    tap("Tab 3 of 4")
     tap(r"(Morning|Afternoon|Evening|Night) run")
     find("Share GPX file")
     time.sleep(3)
@@ -229,11 +253,11 @@ try:
     shell("am", "force-stop", APP)
     shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
     find("Start free run", wait=60)
-    tap(r"^Activity")
+    tap("Tab 3 of 4")
     find(r"(Morning|Afternoon|Evening|Night) run")
-    tap(r"^Plan\b")
+    tap("Tab 2 of 4")
     find("80 km ultra plan")
-    tap(r"^Today\s*\n?Tab|^Today$|^Today\nTab")
+    tap("Tab 1 of 4")
 
     log("--- strava")
     tap("^Settings$")
@@ -253,6 +277,17 @@ except BaseException as error:
     log(f"FAILED: {error}")
     try:
         shot("failure")
+        adb("root", check=False)
+        time.sleep(3)
+        pid = shell("pidof", APP, check=False).strip()
+        if pid:
+            shell("kill", "-3", pid, check=False)
+            time.sleep(4)
+        trace = shell("cat $(ls -t /data/anr/* | head -1)", check=False)
+        with open(f"{OUT}/threads.txt", "w", encoding="utf-8") as f:
+            f.write(trace[:120000])
+        with open(f"{OUT}/native.txt", "w", encoding="utf-8") as f:
+            f.write(shell("debuggerd", "-b", pid, check=False)[:200000] if pid else "not running")
     finally:
         with open(f"{OUT}/logcat.txt", "w", encoding="utf-8") as f:
             lines = adb("logcat", "-d", check=False).splitlines()

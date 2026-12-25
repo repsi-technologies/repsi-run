@@ -422,8 +422,11 @@ TrainingPlan _goalPlan(PlanRequest r) {
             dayFor(entry.key),
             _half(math.max(3.0, long * 0.5)),
             paces,
-            title: 'Back-to-back run',
-            lead: 'Easy running on tired legs, the day after your long run. Walk when you need to.',
+            // The first one has no long run before it.
+            title: i == 0 ? 'Easy run' : 'Back-to-back run',
+            lead: i == 0
+                ? 'Relaxed, conversational running.'
+                : 'Easy running on tired legs, the day after your long run. Walk when you need to.',
           );
           qualityKm += workout.distanceKm;
           workouts.add(workout);

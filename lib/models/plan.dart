@@ -224,9 +224,9 @@ class TrainingPlan {
     required this.weeks,
     required this.updatedAt,
     this.goalTimeS,
-    double? distanceM,
+    this._distanceM,
     this.notes = const [],
-  }) : _distanceM = distanceM;
+  });
 
   final String id;
   final GoalDistance goal;

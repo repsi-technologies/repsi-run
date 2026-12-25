@@ -101,7 +101,11 @@ class _PlanCalendarState extends State<PlanCalendar> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(_dayTitle(_selected), style: theme.textTheme.titleLarge),
+          child: Semantics(
+            container: true,
+            header: true,
+            child: Text(_dayTitle(_selected), style: theme.textTheme.titleLarge),
+          ),
         ),
         if (chosen.isEmpty)
           const Padding(
