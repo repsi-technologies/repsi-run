@@ -27,7 +27,7 @@ class _WeeklyChartState extends State<WeeklyChart> {
     final weeks = widget.weeks;
     if (weeks.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final color = theme.colorScheme.primary;
+    final color = theme.colorScheme.secondary;
     final maxKm = weeks.fold(1.0, (double m, w) => math.max(m, w.km));
     final selected = math.min(_selected ?? weeks.length - 1, weeks.length - 1);
     final week = weeks[selected];

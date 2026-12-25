@@ -173,6 +173,9 @@ try:
     shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
     find("Start free run", wait=90)
     shot("first-start")
+    tap("Tab 3 of 4")
+    find("Your runs show up here")
+    shot("empty")
 
     log("--- plan")
     tap("Tab 2 of 4")
@@ -203,10 +206,12 @@ try:
 
     log("--- today")
     tap("Tab 1 of 4")
-    find("Tomorrow", scroll=True, wait=30)
+    find("Tomorrow|Next up", scroll=True, wait=30)
     shot("today")
     tap("Exercises", scroll=True, wait=30)
-    tap("Core strength")
+    find("Warm-up drills")
+    shot("routines")
+    tap("Core strength", scroll=True, wait=30)
     find("Dead bug")
     shot("exercises")
     shell("input", "keyevent", "4"); time.sleep(1)
@@ -216,6 +221,7 @@ try:
     swipe_down()
     swipe_down()
     tap("Start free run")
+    shot("finding-gps")
     button = tap("^Start run$", wait=60)
     started = time.time()
     gps.moving = True
@@ -269,6 +275,12 @@ try:
     time.sleep(2)
     find("Settings")
 
+    log("--- cold starts")
+    for _ in range(12 if api == 29 else 4):
+        shell("am", "force-stop", APP)
+        shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
+        find("Start free run", wait=30)
+
     crashes = [l for l in adb("logcat", "-d", timeout=60).splitlines()
                if ("FATAL EXCEPTION" in l or "E flutter" in l or f"ANR in {APP}" in l)]
     assert not crashes, crashes[:10]
@@ -283,11 +295,11 @@ except BaseException as error:
         if pid:
             shell("kill", "-3", pid, check=False)
             time.sleep(4)
-        trace = shell("cat $(ls -t /data/anr/* | head -1)", check=False)
+        trace = shell("ls -t /data/anr/* | head -1 | xargs -r cat", check=False, timeout=30)
         with open(f"{OUT}/threads.txt", "w", encoding="utf-8") as f:
             f.write(trace[:120000])
         with open(f"{OUT}/native.txt", "w", encoding="utf-8") as f:
-            f.write(shell("debuggerd", "-b", pid, check=False)[:200000] if pid else "not running")
+            f.write(shell("debuggerd", "-b", pid, check=False, timeout=30)[:200000] if pid else "not running")
     finally:
         with open(f"{OUT}/logcat.txt", "w", encoding="utf-8") as f:
             lines = adb("logcat", "-d", check=False).splitlines()

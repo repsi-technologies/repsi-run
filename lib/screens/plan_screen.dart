@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/format.dart';
+import '../core/theme.dart';
 import '../data/app_state.dart';
 import '../models/plan.dart';
+import '../widgets/brand.dart';
 import '../widgets/open_screen.dart';
 import '../widgets/plan_calendar.dart';
 import '../widgets/workout_tile.dart';
@@ -26,22 +28,10 @@ class PlanScreen extends StatelessWidget {
         ],
       ),
       body: plan == null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Pick a goal and how many days you can run. '
-                      'You get every week up to race day.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(onPressed: create, child: const Text('Create plan')),
-                  ],
-                ),
-              ),
+          ? EmptyState(
+              text: 'Pick a goal and how many days you can run. '
+                  'You get every week up to race day.',
+              action: FilledButton(onPressed: create, child: const Text('Create plan')),
             )
           : _PlanView(key: ValueKey(plan.id), plan: plan),
     );
@@ -68,19 +58,37 @@ class _PlanViewState extends State<_PlanView> {
     final current = plan.weekContaining(today)?.number ??
         (today.isBefore(plan.startDate) ? 1 : null);
     final goalTime = plan.goalTimeS;
+    final daysLeft = daysBetween(today, plan.raceDate);
 
     return ListView(
       children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('${plan.goalLabel} plan', style: Theme.of(context).textTheme.headlineSmall),
-              Text('Race day ${formatDate(plan.raceDate)}'),
-              if (goalTime != null) Text('Goal time ${formatDuration(goalTime * 1000)}'),
-              Text('${plan.weeks.length} weeks, ${plan.daysPerWeek} runs a week'),
-            ],
+        Card(
+          margin: const EdgeInsets.all(16),
+          color: ink,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: DefaultTextStyle.merge(
+              style: const TextStyle(color: Colors.white),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${plan.goalLabel} plan',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white),
+                  ),
+                  Text('Race day ${formatDate(plan.raceDate)}'),
+                  if (goalTime != null) Text('Goal time ${formatDuration(goalTime * 1000)}'),
+                  Text('${plan.weeks.length} weeks, ${plan.daysPerWeek} runs a week'),
+                  if (daysLeft > 0) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      daysLeft == 1 ? '1 day to go' : '$daysLeft days to go',
+                      style: numerals(28, color: accent),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
         Padding(

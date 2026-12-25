@@ -67,7 +67,7 @@ class SplitsTable extends StatelessWidget {
                       child: Container(
                         height: 10,
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary,
+                          color: theme.colorScheme.secondary,
                           borderRadius:
                               const BorderRadius.horizontal(right: Radius.circular(4)),
                         ),

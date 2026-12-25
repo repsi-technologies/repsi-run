@@ -52,6 +52,7 @@ class LocationSource {
       foregroundNotificationConfig: const ForegroundNotificationConfig(
         notificationTitle: 'Repsi Run is tracking',
         notificationText: 'GPS is on for your run.',
+        notificationIcon: AndroidResource(name: 'ic_stat_run', defType: 'drawable'),
         enableWakeLock: true,
         setOngoing: true,
       ),

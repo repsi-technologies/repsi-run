@@ -6,6 +6,7 @@ import '../core/theme.dart';
 import '../data/app_state.dart';
 import '../models/run.dart';
 import '../training/stats.dart';
+import '../widgets/brand.dart';
 import '../widgets/open_screen.dart';
 import 'run_detail_screen.dart';
 
@@ -32,15 +33,7 @@ class HistoryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Activity')),
       body: runs.isEmpty
-          ? const Center(
-              child: Padding(
-                padding: EdgeInsets.all(32),
-                child: Text(
-                  'Your runs show up here. Start one from the Today tab.',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            )
+          ? const EmptyState(text: 'Your runs show up here. Start one from the Today tab.')
           : ListView.builder(
               itemCount: items.length,
               itemBuilder: (context, index) {

@@ -141,7 +141,7 @@ class _PlanCalendarState extends State<PlanCalendar> {
       excludeSemantics: true,
       onTap: () => setState(() => _selected = day),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(4),
         onTap: () => setState(() => _selected = day),
         child: Container(
           height: 56,
@@ -152,8 +152,8 @@ class _PlanCalendarState extends State<PlanCalendar> {
                 : race
                     ? colors.primaryContainer
                     : null,
-            border: isToday ? Border.all(color: colors.primary, width: 2) : null,
-            borderRadius: BorderRadius.circular(12),
+            border: isToday ? Border.all(color: colors.secondary, width: 2) : null,
+            borderRadius: BorderRadius.circular(4),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -178,7 +178,7 @@ class _PlanCalendarState extends State<PlanCalendar> {
                         color: selected
                             ? foreground
                             : workout.isRun
-                                ? colors.primary
+                                ? colors.tertiary
                                 : colors.onSurfaceVariant,
                       ),
                   ],

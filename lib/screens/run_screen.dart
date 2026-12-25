@@ -6,6 +6,7 @@ import '../core/theme.dart';
 import '../models/plan.dart';
 import '../tracking/run_controller.dart';
 import '../tracking/run_tracker.dart';
+import '../widgets/brand.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/route_map.dart';
 import '../widgets/workout_tile.dart';
@@ -81,7 +82,11 @@ class _RunScreenState extends State<RunScreen> {
       backgroundColor: Colors.white,
       foregroundColor: ink,
       minimumSize: const Size.fromHeight(60),
-      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+      textStyle: const TextStyle(
+        fontFamily: 'IBMPlexSans',
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+      ),
     );
     final link = TextButton.styleFrom(foregroundColor: Colors.white);
     final openSettings = c.problem?.openSettings;
@@ -146,9 +151,9 @@ class _RunScreenState extends State<RunScreen> {
     final workout = controller.active ? controller.workout : widget.workout;
 
     return Scaffold(
-      backgroundColor: trackBlue,
+      backgroundColor: ink,
       appBar: AppBar(
-        backgroundColor: trackBlue,
+        backgroundColor: ink,
         foregroundColor: Colors.white,
         title: Text(workout?.title ?? 'Free run'),
       ),
@@ -172,32 +177,35 @@ class _RunScreenState extends State<RunScreen> {
                         const SizedBox(height: 12),
                         _StepPanel(controller: controller),
                       ],
-                      const SizedBox(height: 16),
-                      Center(
-                        child: Text(
-                          formatKm(tracker?.distanceM ?? 0),
-                          style: numerals(96, color: Colors.white),
+                      if (!controller.active) const ExerciseGif(name: 'run'),
+                      if (controller.active) ...[
+                        const SizedBox(height: 16),
+                        Center(
+                          child: Text(
+                            formatKm(tracker?.distanceM ?? 0),
+                            style: numerals(96, color: Colors.white),
+                          ),
                         ),
-                      ),
-                      const Center(child: Text('kilometres')),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          _Figure(label: 'time', value: formatDuration(tracker?.movingMs ?? 0)),
-                          _Figure(
-                            label: 'pace now',
-                            value: formatPace(tracker?.currentPaceSecPerKm),
-                          ),
-                          _Figure(
-                            label: 'average pace',
-                            value: formatPace(tracker?.averagePaceSecPerKm),
-                          ),
-                        ],
-                      ),
+                        const Center(child: Text('kilometres')),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            _Figure(label: 'time', value: formatDuration(tracker?.movingMs ?? 0)),
+                            _Figure(
+                              label: 'pace now',
+                              value: formatPace(tracker?.currentPaceSecPerKm),
+                            ),
+                            _Figure(
+                              label: 'average pace',
+                              value: formatPace(tracker?.averagePaceSecPerKm),
+                            ),
+                          ],
+                        ),
+                      ],
                       if (tracker != null && tracker.points.isNotEmpty) ...[
                         const SizedBox(height: 16),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(4),
                           child: SizedBox(
                             height: 220,
                             child: RouteMap(points: tracker.points, follow: true),
@@ -263,7 +271,7 @@ class _StepPanel extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0x26FFFFFF),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

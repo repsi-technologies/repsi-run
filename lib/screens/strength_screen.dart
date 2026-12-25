@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
 import '../training/strength_library.dart';
+import '../widgets/brand.dart';
 
 /// Tick off each set; a rest timer starts by itself.
 class StrengthScreen extends StatefulWidget {
@@ -77,28 +78,34 @@ class _StrengthScreenState extends State<StrengthScreen> {
         children: [
           for (var i = 0; i < routine.exercises.length; i++)
             Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(routine.exercises[i].name, style: theme.textTheme.titleMedium),
-                    Text('${routine.exercises[i].sets} x ${routine.exercises[i].reps}'),
-                    Text(routine.exercises[i].cue, style: theme.textTheme.bodySmall),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ExerciseGif(name: routine.exercises[i].name),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (var set = 0; set < routine.exercises[i].sets; set++)
-                          FilterChip(
-                            label: Text('Set ${set + 1}'),
-                            selected: _done.contains('$i-$set'),
-                            onSelected: (_) => _toggle('$i-$set', routine.exercises[i].restS),
-                          ),
+                        Text(routine.exercises[i].name, style: theme.textTheme.titleMedium),
+                        Text('${routine.exercises[i].sets} x ${routine.exercises[i].reps}'),
+                        Text(routine.exercises[i].cue, style: theme.textTheme.bodySmall),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            for (var set = 0; set < routine.exercises[i].sets; set++)
+                              FilterChip(
+                                label: Text('Set ${set + 1}'),
+                                selected: _done.contains('$i-$set'),
+                                onSelected: (_) => _toggle('$i-$set', routine.exercises[i].restS),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
         ],

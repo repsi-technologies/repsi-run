@@ -1,0 +1,255 @@
+<!doctype html><meta charset="utf-8"><body><script>
+// Draws every exercise as a looping GIF, in Repsi colours. Run by build.py.
+// A pose is a hip position, a torso lean (0 = upright, 90 = face down) and
+// where hands and ankles are; knees and elbows are worked out from that.
+const W = 320, H = 200, S = 1.5, FLOOR = 182;
+const INK = '#141414', NEAR = '#FFFFFF', FAR = '#7A7A7A', HOT = '#FF5A1F', LINE = '#3A3A3A';
+const LEG = 36, ARM = 26, TORSO = 46;
+const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+const g = c.getContext('2d', {willReadFrequently: true});
+
+function bend(a, b, l, side) {          // the joint between a and b
+  let dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+  const m = Math.min(d, 2 * l - .01), k = Math.sqrt(l * l - m * m / 4) * side;
+  dx /= d; dy /= d;
+  return [[a[0] + dx * m / 2 + dy * k, a[1] + dy * m / 2 - dx * k], [a[0] + dx * m, a[1] + dy * m]];
+}
+function stroke(color, w, ...pts) {
+  g.strokeStyle = color; g.lineWidth = w; g.lineCap = g.lineJoin = 'round';
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke();
+}
+function limb(p, which, shoulder) {
+  const near = which === 'n', col = part => (p.hot || '').includes(part + which) ? HOT : near ? NEAR : FAR;
+  const leg = () => {
+    let [k, a] = bend(p.h, p[which], LEG, 1);
+    if (p['k' + which]) { k = p['k' + which]; a = p[which]; }
+    const toe = p['t' + which] || [a[0] + 13, a[1] + 3];
+    stroke(col('l'), 11, p.h, k, a); stroke(col('l'), 7, a, toe);
+  };
+  const arm = () => {
+    const rel = p['a' + which], abs = p['h' + which];
+    const to = abs || (rel ? [shoulder[0] + rel[0], shoulder[1] + rel[1]] : [shoulder[0] + 6, shoulder[1] + 48]);
+    let [e, h] = bend(shoulder, to, ARM, p.side || -1);
+    if (p['e' + which]) { e = p['e' + which]; h = to; }
+    stroke(col('a'), 8, shoulder, e, h);
+  };
+  return {leg, arm};
+}
+function draw(p, ex, t) {
+  g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = INK; g.fillRect(0, 0, W, H);
+  stroke(LINE, 2, [16, FLOOR], [W - 16, FLOOR]);
+  if (ex.move) for (let i = -1; i < 7; i++) {   // the ground passing by
+    const x = i * 60 - (t * 60 * ex.move) % 60;
+    g.fillStyle = LINE; g.beginPath();
+    g.moveTo(x + 20, FLOOR + 5); g.lineTo(x + 44, FLOOR + 5); g.lineTo(x + 50, FLOOR + 12); g.lineTo(x + 26, FLOOR + 12); g.fill();
+  }
+  if (ex.wall) stroke(LINE, 6, [ex.wall, 24], [ex.wall, FLOOR]);
+  if (ex.box) { g.fillStyle = LINE; g.fillRect(176, 160, 60, 22); }
+  const r = p.t * Math.PI / 180, up = [Math.sin(r), -Math.cos(r)];
+  const sh = [p.h[0] + up[0] * TORSO, p.h[1] + up[1] * TORSO];
+  const q = (p.t + (p.hd || 0)) * Math.PI / 180;
+  const head = [sh[0] + Math.sin(q) * 19, sh[1] - Math.cos(q) * 19];
+  const f = limb(p, 'f', sh), n = limb(p, 'n', sh);
+  f.arm(); f.leg();
+  stroke((p.hot || '').includes('b') ? HOT : NEAR, 17, p.h, [p.h[0] + up[0] * (TORSO - 5), p.h[1] + up[1] * (TORSO - 5)]);
+  g.fillStyle = NEAR; g.beginPath(); g.arc(...head, 10.5, 0, 7); g.fill();
+  // A dark edge keeps the near limbs readable where they cross the body.
+  n.leg();
+  g.globalCompositeOperation = 'source-over';
+  const rel = p.an || (p.hn ? null : [6, 48]);
+  let to = p.hn || [sh[0] + rel[0], sh[1] + rel[1]], [e, h] = bend(sh, to, ARM, p.side || -1);
+  if (p.en) { e = p.en; h = to; }
+  stroke(INK, 12, sh, e, h); n.arm();
+}
+const mix = (a, b, k) => typeof a === 'number' ? a + (b - a) * k
+  : Array.isArray(a) ? a.map((v, i) => mix(v, b[i], k)) : k < 1 ? a : b;
+function between(a, b, k) {
+  k = k * k * (3 - 2 * k);
+  const o = {}; for (const key in a) o[key] = key in b ? mix(a[key], b[key], k) : a[key];
+  return o;
+}
+function pose(ex, t) {
+  if (ex.fn) return ex.fn(t);
+  const n = ex.keys.length, total = ex.keys.reduce((s, k) => s + 1 + (k.hold || 0), 0);
+  let x = t * total;
+  for (let i = 0; i < n; i++) {
+    const a = ex.keys[i], b = ex.keys[(i + 1) % n], hold = a.hold || 0;
+    if (x < hold) return a; x -= hold;
+    if (x < 1) return between(a, b, x); x -= 1;
+  }
+  return ex.keys[0];
+}
+// A foot's path through one running step, relative to the hip's x and the floor.
+function runner(o) {
+  return t => {
+    const foot = p => {
+      const pts = o.path, i = p * pts.length, k = Math.floor(i), u = i - k, at = j => pts[(k + j + pts.length) % pts.length];
+      const s = d => { const [a, b, c1, e] = [at(-1)[d], at(0)[d], at(1)[d], at(2)[d]];
+        return .5 * (2 * b + (c1 - a) * u + (2 * a - 5 * b + 4 * c1 - e) * u * u + (3 * b - a - 3 * c1 + e) * u ** 3); };
+      return [160 + s(0), Math.min(176, 176 + s(1)), s(2)];
+    };
+    const n = foot(t % 1), f = foot((t + .5) % 1), sw = Math.sin((t + o.arm) * 2 * Math.PI) * o.swing;
+    const toe = a => [a[0] + 13 * Math.cos(a[2]), a[1] + 3 + 13 * Math.sin(a[2])];
+    return {h: [156, 106 - 3 * Math.sin(t * 4 * Math.PI)], t: o.lean, hot: o.hot,
+      n: n.slice(0, 2), f: f.slice(0, 2), tn: toe(n), tf: toe(f),
+      an: [9 - sw * 17, 25 + sw * 10], af: [9 + sw * 17, 25 - sw * 10]};
+  };
+}
+const stride = [[26,-2,-.2],[8,0,0],[-14,0,.1],[-34,-8,.9],[-48,-34,1.3],[-30,-50,1.1],[4,-40,.4],[30,-22,0]];
+const E = {
+  'run': {ms: 720, move: 2, fn: runner({path: stride, lean: 9, swing: 1, arm: .02, hot: 'ln'})},
+  'strides': {ms: 620, move: 3, fn: runner({path: stride.map(([x, y, a]) => [x * 1.12, y * 1.1, a]), lean: 12, swing: 1.1, arm: .02, hot: 'lnlf'})},
+  'high-knees': {ms: 760, fn: runner({path: [[4,0,0],[0,0,0],[-4,-6,.5],[2,-24,.4],[18,-40,.2],[24,-42,.1],[18,-24,.1],[8,-6,0]], lean: 3, swing: 1, arm: .3, hot: 'lnlf'})},
+  'butt-kicks': {ms: 760, fn: runner({path: [[4,0,0],[0,0,0],[-10,-10,.7],[-26,-34,1.3],[-32,-52,1.6],[-28,-46,1.5],[-12,-22,.9],[0,-6,.3]], lean: 6, swing: .8, arm: .1, hot: 'lnlf'})},
+  'leg-swings': {ms: 1700, wall: 212, keys: [
+    {h: [160,105], t: 6, hot: 'ln', n: [124,162], tn: [134,171], f: [160,176], hf: [208,70], an: [-10,44]},
+    {h: [160,105], t: -3, hot: 'ln', n: [200,154], tn: [212,149], f: [160,176], hf: [208,70], an: [12,44]}]},
+  'walking-lunges': {ms: 3000, move: 1, keys: [
+    {h: [156,138], t: 2, hot: 'lnlf', n: [194,176], tn: [207,179], f: [114,168], tf: [122,178], an: [-14,42], af: [20,38]},
+    {h: [160,106], t: 2, hot: 'lnlf', n: [160,176], tn: [173,179], f: [166,150], tf: [178,156], an: [4,46], af: [4,46]},
+    {h: [156,138], t: 2, hot: 'lnlf', n: [114,168], tn: [122,178], f: [194,176], tf: [207,179], an: [20,38], af: [-14,42]},
+    {h: [160,106], t: 2, hot: 'lnlf', n: [166,150], tn: [178,156], f: [160,176], tf: [173,179], an: [4,46], af: [4,46]}]},
+  'calf-stretch': {ms: 2600, wall: 220, keys: [
+    {h: [152,110], t: 22, hot: 'ln', n: [124,176], f: [186,176], hn: [215,72], hf: [215,66]},
+    {h: [160,113], t: 26, hot: 'ln', n: [124,176], f: [186,176], hn: [215,72], hf: [215,66], hold: 1}]},
+  'standing-quad-stretch': {ms: 2600, wall: 214, keys: [
+    {h: [160,105], t: 2, hot: 'ln', n: [128,122], tn: [120,112], f: [160,176], hn: [128,118], en: [138,84], hf: [209,74]},
+    {h: [161,105], t: 0, hot: 'ln', n: [136,107], tn: [130,96], f: [160,176], hn: [134,104], en: [138,80], hf: [209,74], hold: 1}]},
+  'hamstring-stretch': {ms: 3000, keys: [
+    {h: [150,110], t: 8, hot: 'ln', n: [182,174], tn: [190,163], f: [146,176], hn: [168,118], hf: [170,116]},
+    {h: [142,116], t: 58, hot: 'ln', n: [182,174], tn: [190,163], f: [146,176], hn: [176,140], hf: [178,138], hold: 1}]},
+  'hip-flexor-stretch': {ms: 2800, keys: [
+    {h: [148,141], t: 4, hot: 'lf', n: [194,176], f: [106,175], kf: [142,175], tf: [96,178], hn: [186,136], hf: [186,134]},
+    {h: [166,144], t: -5, hot: 'lf', n: [194,176], f: [106,175], kf: [142,175], tf: [96,178], hn: [190,138], hf: [190,136], hold: 1}]},
+  'figure-four-glute-stretch': {ms: 2800, keys: [
+    {h: [180,170], t: -90, hot: 'ln', n: [192,137], tn: [192,125], kn: [214,158], f: [226,138], kf: [192,138], tf: [234,128], hn: [178,150], hf: [180,146]},
+    {h: [178,169], t: -90, hot: 'ln', n: [174,135], tn: [173,123], kn: [203,146], f: [208,128], kf: [172,136], tf: [215,117], hn: [164,148], hf: [166,146], hold: 1}]},
+  'squats': {ms: 2400, keys: [
+    {h: [160,105], t: 2, hot: 'lnlf', n: [160,176], f: [165,176], an: [10,46], af: [12,46]},
+    {h: [136,142], t: 38, hot: 'lnlf', n: [160,176], f: [165,176], an: [48,4], af: [48,0], hold: .3}]},
+  'reverse-lunges': {ms: 2600, keys: [
+    {h: [172,105], t: 0, hot: 'ln', n: [174,176], f: [172,176], tf: [185,179]},
+    {h: [148,138], t: 5, hot: 'ln', n: [174,176], f: [106,168], tf: [114,178], hold: .3}]},
+  'split-squats': {ms: 2200, keys: [
+    {h: [146,116], t: 0, hot: 'ln', n: [180,176], f: [106,167], tf: [114,178]},
+    {h: [148,142], t: 3, hot: 'ln', n: [180,176], f: [106,167], tf: [114,178], hold: .2}]},
+  'glute-bridges': {ms: 2400, keys: [
+    {h: [156,170], t: -90, hot: 'b', n: [194,176], f: [198,176], hn: [161,177], hf: [163,177]},
+    {h: [152,150], t: -116, hd: 26, hot: 'b', n: [194,176], f: [198,176], hn: [161,177], hf: [163,177], hold: .6}]},
+  'single-leg-glute-bridge': {ms: 2400, keys: [
+    {h: [156,170], t: -90, hot: 'bln', n: [216,132], tn: [221,120], f: [196,176], hn: [161,177], hf: [163,177]},
+    {h: [152,150], t: -116, hd: 26, hot: 'bln', n: [214,114], tn: [219,102], f: [196,176], hn: [161,177], hf: [163,177], hold: .6}]},
+  'standing-calf-raises': {ms: 2000, keys: [
+    {h: [160,105], t: 0, hot: 'lnlf', n: [160,175], tn: [174,179], f: [164,175], tf: [178,179]},
+    {h: [164,93], t: 0, hot: 'lnlf', n: [164,163], tn: [174,179], f: [168,163], tf: [178,179], hold: .5}]},
+  'single-leg-calf-raises': {ms: 2000, wall: 214, keys: [
+    {h: [160,105], t: 0, hot: 'ln', n: [160,175], tn: [174,179], f: [138,156], tf: [140,169], hf: [209,72]},
+    {h: [164,93], t: 0, hot: 'ln', n: [164,163], tn: [174,179], f: [142,144], tf: [144,157], hf: [209,68], hold: .5}]},
+  'single-leg-deadlift': {ms: 2800, keys: [
+    {h: [158,105], t: 2, hot: 'lf', n: [154,174], tn: [166,178], f: [160,176], an: [6,50], af: [8,50]},
+    {h: [150,108], t: 80, hd: -8, hot: 'lf', n: [79,102], tn: [77,115], f: [160,176], an: [2,51], af: [6,51], hold: .4}]},
+  'side-plank': {ms: 2600, keys: [
+    {h: [161,164], t: -74, hot: 'b', n: [232,174], f: [232,176], tn: [236,163], tf: [238,166], en: [117,176], hn: [96,177], hf: [117,100]},
+    {h: [161,157], t: -80, hot: 'b', n: [232,174], f: [232,176], tn: [236,163], tf: [238,166], en: [117,176], hn: [96,177], hf: [117,98], hold: 1.2}]},
+  'side-plank-leg-lifts': {ms: 2200, keys: [
+    {h: [161,158], t: -79, hot: 'ln', n: [232,170], f: [232,176], tn: [236,159], tf: [238,166], en: [117,176], hn: [96,177], hf: [117,98]},
+    {h: [161,157], t: -80, hot: 'ln', n: [224,124], f: [232,176], tn: [226,112], tf: [238,166], en: [117,176], hn: [96,177], hf: [117,98], hold: .3}]},
+  'front-plank': {ms: 2600, keys: [
+    {h: [158,161], t: 77, hot: 'b', n: [88,172], f: [88,174], tn: [92,180], tf: [94,180], en: [203,177], hn: [226,178], ef: [205,177], hf: [228,178]},
+    {h: [158,157], t: 79, hot: 'b', n: [88,172], f: [88,174], tn: [92,180], tf: [94,180], en: [203,177], hn: [226,178], ef: [205,177], hf: [228,178], hold: 1}]},
+  'step-ups': {ms: 2800, box: 1, keys: [
+    {h: [158,108], t: 8, hot: 'ln', n: [194,154], f: [152,176], an: [10,44], af: [-6,46]},
+    {h: [194,84], t: 2, hot: 'ln', n: [194,154], f: [200,154], an: [0,48], af: [8,46], hold: .3}]},
+  'squat-jumps': {ms: 1700, keys: [
+    {h: [136,142], t: 38, hot: 'lnlf', n: [160,176], f: [165,176], tn: [174,179], tf: [179,179], an: [-34,26], af: [-34,22], hold: .3},
+    {h: [162,86], t: 2, hot: 'lnlf', n: [160,157], f: [165,157], tn: [168,168], tf: [173,168], an: [14,-44], af: [18,-42]}]},
+  'clamshells': {ms: 2200, keys: [
+    {h: [168,170], t: -90, side: 1, hot: 'ln', kn: [206,170], n: [230,176], tn: [243,177], kf: [206,176], f: [230,177], tf: [243,178], hn: [150,156], ef: [112,177], hf: [92,178]},
+    {h: [168,169], t: -90, side: 1, hot: 'ln', kn: [194,138], n: [230,174], tn: [243,177], kf: [206,176], f: [230,177], tf: [243,178], hn: [150,156], ef: [112,177], hf: [92,178], hold: .3}]},
+  'dead-bug': {ms: 3600, keys: [
+    {h: [165,172], t: -90, hot: 'lnaf', n: [200,138], f: [204,138], tn: [205,126], tf: [209,126], hn: [119,121], hf: [123,121]},
+    {h: [165,172], t: -90, hot: 'lnaf', n: [234,164], f: [204,138], tn: [240,153], tf: [209,126], hn: [119,121], hf: [71,158], hold: .2},
+    {h: [165,172], t: -90, hot: 'lnaf', n: [200,138], f: [204,138], tn: [205,126], tf: [209,126], hn: [119,121], hf: [123,121]},
+    {h: [165,172], t: -90, hot: 'lnaf', n: [200,138], f: [234,164], tn: [205,126], tf: [240,153], hn: [71,158], hf: [123,121], hold: .2}]},
+  'bird-dog': {ms: 2800, keys: [
+    {h: [140,142], t: 80, hot: 'lnaf', kn: [140,177], n: [105,177], tn: [95,179], kf: [144,177], f: [109,177], tf: [99,179], hn: [187,179], hf: [191,179]},
+    {h: [140,141], t: 80, hot: 'lnaf', kn: [104,138], n: [69,135], tn: [64,146], kf: [144,177], f: [109,177], tf: [99,179], hn: [187,179], hf: [236,126], hold: .6}]},
+  'back-extensions': {ms: 2400, keys: [
+    {h: [146,171], t: 91, side: 1, hot: 'b', n: [75,174], f: [75,175], tn: [63,178], tf: [63,178], an: [22,6], af: [22,6]},
+    {h: [146,171], t: 68, side: 1, hot: 'b', n: [75,174], f: [75,175], tn: [63,178], tf: [63,178], an: [24,-2], af: [24,-2], hold: .5}]},
+  'ankle-circles': {ms: 1600, wall: 214, fn: t => ({h: [156,105], t: 0, hot: 'ln', n: [186,160],
+    tn: [186 + 13 * Math.cos(.35 + .7 * Math.sin(t * 6.283)), 160 + 13 * Math.sin(.35 + .7 * Math.sin(t * 6.283)) + 3 * Math.cos(t * 6.283)],
+    f: [156,176], hf: [209,72]})},
+};
+
+function gif(name, ex) {
+  const count = Math.max(10, Math.min(30, Math.round(ex.ms / 70))), delay = Math.round(ex.ms / count / 10);
+  const frames = [], seen = new Map();
+  for (let i = 0; i < count; i++) {
+    draw(pose(ex, i / count), ex, i / count);
+    const d = g.getImageData(0, 0, c.width, c.height).data, px = new Uint32Array(c.width * c.height);
+    for (let j = 0; j < px.length; j++) {
+      const v = (d[j * 4] & 248) << 16 | (d[j * 4 + 1] & 248) << 8 | (d[j * 4 + 2] & 248);
+      px[j] = v; seen.set(v, (seen.get(v) || 0) + 1);
+    }
+    frames.push(px);
+  }
+  const exact = [INK, NEAR, FAR, HOT, LINE].map(h => parseInt(h.slice(1), 16));
+  const pal = exact.concat([...seen].sort((a, b) => b[1] - a[1]).map(e => e[0])
+    .filter(v => exact.every(e => far(e, v) > 200))).slice(0, 31), CLEAR = 31;
+  function far(a, b) { const r = (a >> 16) - (b >> 16), q = (a >> 8 & 255) - (b >> 8 & 255), s = (a & 255) - (b & 255); return r * r + q * q + s * s; }
+  const near = new Map(); for (const v of seen.keys()) { let b = 0; pal.forEach((p, i) => { if (far(p, v) < far(pal[b], v)) b = i; }); near.set(v, b); }
+  const out = [], u16 = v => out.push(v & 255, v >> 8);
+  out.push(...[...'GIF89a'].map(x => x.charCodeAt(0))); u16(c.width); u16(c.height); out.push(0xF4, 0, 0);
+  for (let i = 0; i < 32; i++) { const v = pal[i] || 0; out.push(v >> 16, v >> 8 & 255, v & 255); }
+  out.push(0x21, 0xFF, 11, ...[...'NETSCAPE2.0'].map(x => x.charCodeAt(0)), 3, 1, 0, 0, 0);
+  let last = null;
+  for (const px of frames) {
+    const now = px.map(v => near.get(v)), idx = new Uint8Array(px.length);
+    for (let j = 0; j < px.length; j++) idx[j] = last && last[j] === now[j] ? CLEAR : now[j];
+    last = now;
+    out.push(0x21, 0xF9, 4, 0x05); u16(delay); out.push(CLEAR, 0, 0x2C); u16(0); u16(0); u16(c.width); u16(c.height); out.push(0, 5);
+    const bytes = lzw(idx, 5);
+    for (let k = 0; k < bytes.length; k += 255) { const part = bytes.slice(k, k + 255); out.push(part.length, ...part); }
+    out.push(0);
+  }
+  out.push(0x3B);
+  let s = ''; for (const b of out) s += String.fromCharCode(b);
+  return btoa(s);
+}
+function lzw(data, min) {
+  const out = [], clear = 1 << min; let size = min + 1, next = clear + 2, dict = new Map(), acc = 0, bits = 0;
+  const put = code => { acc |= code << bits; bits += size; while (bits >= 8) { out.push(acc & 255); acc >>>= 8; bits -= 8; } };
+  put(clear); let cur = data[0];
+  for (let i = 1; i < data.length; i++) {
+    const key = cur << 8 | data[i], hit = dict.get(key);
+    if (hit !== undefined) { cur = hit; continue; }
+    put(cur);
+    if (next < 4096) { dict.set(key, next); if (next === 1 << size && size < 12) size++; next++; }
+    else { put(clear); dict = new Map(); size = min + 1; next = clear + 2; }
+    cur = data[i];
+  }
+  put(cur); put(clear + 1); if (bits) out.push(acc & 255);
+  return out;
+}
+// Launcher icon for Android 7, which cannot use the vector icon.
+function icon(px) {
+  const k = document.createElement('canvas'); k.width = k.height = px; const x = k.getContext('2d'); x.scale(px / 1024, px / 1024);
+  x.fillStyle = '#0A0A0A'; x.beginPath(); x.roundRect(40, 40, 944, 944, 180); x.fill();
+  x.fillStyle = '#FFF'; x.fill(new Path2D('M195 281H655A147.500 147.500 0 0 1 692 571L829 742H651L426 462H655A33.500 33.500 0 0 0 655 395H286Z'));
+  x.fillStyle = HOT; x.fill(new Path2D('M195 462H373L598 742H420Z'));
+  return k.toDataURL('image/png').split(',')[1];
+}
+const out = {};
+if (location.hash === '#sheet') {
+  const names = Object.keys(E), k = document.createElement('canvas'), cols = 6; k.width = cols * 240; k.height = Math.ceil(names.length * 2 / cols) * 150;
+  const x = k.getContext('2d'); document.body.style.margin = 0; document.body.append(k);
+  names.forEach((n, i) => [0, E[n].fn ? .3 : .5].forEach((t, j) => { draw(pose(E[n], t), E[n], t); const q = i * 2 + j;
+    x.drawImage(c, q % cols * 240, Math.floor(q / cols) * 150, 238, 148); x.fillStyle = '#ccc'; x.font = '12px sans-serif'; x.fillText(n, q % cols * 240 + 6, Math.floor(q / cols) * 150 + 14); }));
+} else {
+  for (const n in E) out['assets/exercises/' + n + '.gif'] = gif(n, E[n]);
+  for (const [d, px] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhdpi', 144], ['xxxhdpi', 192]])
+    out['android/app/src/main/res/mipmap-' + d + '/ic_launcher.png'] = icon(px);
+  const pre = document.createElement('pre'); pre.id = 'out'; pre.textContent = JSON.stringify(out); document.body.append(pre);
+}
+</script>

@@ -7,6 +7,7 @@ import '../data/app_state.dart';
 import '../models/plan.dart';
 import '../tracking/run_controller.dart';
 import '../training/strength_library.dart';
+import '../widgets/brand.dart';
 import '../widgets/open_screen.dart';
 import '../widgets/workout_tile.dart';
 import 'run_detail_screen.dart';
@@ -105,6 +106,7 @@ class _ExerciseRow extends StatelessWidget {
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
+      leading: ExerciseGif(name: exercise.name, width: 80),
       title: Text(exercise.name),
       subtitle: Text(exercise.cue),
       trailing: Text('${exercise.sets} x ${exercise.reps}'),

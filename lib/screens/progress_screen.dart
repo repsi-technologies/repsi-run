@@ -8,6 +8,7 @@ import '../models/plan.dart';
 import '../models/settings.dart';
 import '../training/pace_model.dart';
 import '../training/stats.dart';
+import '../widgets/brand.dart';
 import '../widgets/open_screen.dart';
 import '../widgets/stat_block.dart';
 import '../widgets/weekly_chart.dart';
@@ -26,14 +27,8 @@ class ProgressScreen extends StatelessWidget {
     if (runs.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Progress')),
-        body: const Center(
-          child: Padding(
-            padding: EdgeInsets.all(32),
-            child: Text(
-              'Save your first run to see your distance, records and race predictions.',
-              textAlign: TextAlign.center,
-            ),
-          ),
+        body: const EmptyState(
+          text: 'Save your first run to see your distance, records and race predictions.',
         ),
       );
     }

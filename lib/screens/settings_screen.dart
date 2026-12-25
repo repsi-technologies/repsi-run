@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../data/app_state.dart';
+import '../widgets/brand.dart';
 import '../widgets/strava_section.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -247,6 +248,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: const Text('Stops your phone from closing the app to save battery.'),
             onTap: _allowBackground,
           ),
+          const SizedBox(height: 24),
+          const Center(child: RepsiLogo()),
           const SizedBox(height: 24),
         ],
       ),

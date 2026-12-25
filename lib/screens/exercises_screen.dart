@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../training/strength_library.dart';
+import '../widgets/brand.dart';
 import '../widgets/open_screen.dart';
 import 'strength_screen.dart';
 
@@ -13,14 +14,34 @@ class ExercisesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Exercises')),
       body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
           for (final entry in routines.entries)
-            ListTile(
-              leading: const Icon(Icons.fitness_center),
-              title: Text(entry.value.title),
-              subtitle: Text(entry.value.about),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => openScreen(context, StrengthScreen(routineId: entry.key)),
+            Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: InkWell(
+                onTap: () => openScreen(context, StrengthScreen(routineId: entry.key)),
+                child: Row(
+                  children: [
+                    ExerciseGif(name: entry.value.exercises.first.name, width: 136),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(entry.value.title, style: Theme.of(context).textTheme.titleMedium),
+                            Text(entry.value.about, style: Theme.of(context).textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right),
+                    const SizedBox(width: 8),
+                  ],
+                ),
+              ),
             ),
         ],
       ),

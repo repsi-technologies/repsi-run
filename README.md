@@ -167,3 +167,11 @@ Two limits to know about:
 
 - Supabase [pauses free projects](https://supabase.com/docs/guides/platform/free-project-pausing) after about a week with little use, and emails you first. The app keeps working and your runs stay on the phone. Restore the project from the Supabase dashboard and the backup carries on.
 - OpenStreetMap's free map images are for light, personal use. If you ever publish the app, switch to a paid map provider.
+
+## Look and pictures
+
+The app uses Repsi's logo and its black, white and orange (`lib/core/theme.dart`).
+The exercise GIFs and the Android 7 icon are drawn by `tool/art/exercises.html`. To change one, edit
+its pose there and run `python tool/art/build.py <path to Edge or Chrome>`.
+Fonts are under the SIL Open Font License (`assets/fonts/OFL.txt`), photo sources are in
+`assets/photos/README.md`.

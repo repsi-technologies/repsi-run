@@ -42,11 +42,20 @@ class WorkoutTile extends StatelessWidget {
       if (workout.distanceKm > 0) '${workout.distanceKm.toStringAsFixed(1)} km',
       if (workout.durationMin > 0) '${workout.durationMin} min',
     ].join(', ');
+    final colors = Theme.of(context).colorScheme;
     return ListTile(
-      leading: Icon(
-        workout.done ? Icons.check_circle : workoutIcon(workout.type),
-        color: workout.done ? Theme.of(context).colorScheme.primary : null,
-        semanticLabel: workout.done ? 'Done' : workout.type.label,
+      leading: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: workout.done ? colors.secondary : colors.secondaryContainer,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Icon(
+          workout.done ? Icons.check : workoutIcon(workout.type),
+          color: workout.done ? colors.onSecondary : colors.tertiary,
+          semanticLabel: workout.done ? 'Done' : workout.type.label,
+        ),
       ),
       title: Text(workout.title),
       subtitle: details.isEmpty ? null : Text(details),

@@ -77,7 +77,7 @@ class _RouteMapState extends State<RouteMap> {
         PolylineLayer(
           polylines: [
             for (final line in segments.values)
-              if (line.length > 1) Polyline(points: line, strokeWidth: 5, color: routeColor),
+              if (line.length > 1) Polyline(points: line, strokeWidth: 5, color: routeColor, borderStrokeWidth: 2, borderColor: Colors.white),
           ],
         ),
         MarkerLayer(
