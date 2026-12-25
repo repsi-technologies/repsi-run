@@ -1,0 +1,43 @@
+
+::group::✅ Passing tests
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: a 5K plan has 8 weeks and ends with the race
+✅ /home/runner/work/repsi-run/repsi-run/test/strava_test.dart: the GPX file has a time on every point and a segment per pause
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: the plan gets longer when the goal needs more time
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: a small weekly distance starts with one hard day
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: every week before race week has the chosen number of runs
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: a marathon long run builds gradually to about 30 km
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: a slower runner is not sent out for more than about 3 hours 30
+✅ /home/runner/work/repsi-run/repsi-run/test/strava_test.dart: a new run is uploaded once, with a fresh token
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: interval reps last about 5 minutes at most
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: a short timeline is flagged and keeps the race date
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: someone who cannot run 5 km gets run and walk weeks
+✅ /home/runner/work/repsi-run/repsi-run/test/strava_test.dart: a run Strava already has counts as uploaded
+✅ /home/runner/work/repsi-run/repsi-run/test/strava_test.dart: a failed upload is kept and tried again
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: an ultra plan has back-to-back runs and long runs of 5 hours at most
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: ultra race times slow down more than the marathon formula says
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: a custom distance trains like the nearest standard race
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: experience changes how much and how hard the plan is
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: a heavier runner gets no jumping, and a very light one gets advice
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_generator_test.dart: a plan survives being saved and loaded
+✅ /home/runner/work/repsi-run/repsi-run/test/pace_model_test.dart: ultra times are read as hours and minutes
+✅ /home/runner/work/repsi-run/repsi-run/test/pace_model_test.dart: a 19:57 5K is a VDOT of about 50
+✅ /home/runner/work/repsi-run/repsi-run/test/pace_model_test.dart: predictions invert the VDOT formula
+✅ /home/runner/work/repsi-run/repsi-run/test/pace_model_test.dart: longer races are run at a slower pace
+✅ /home/runner/work/repsi-run/repsi-run/test/pace_model_test.dart: training paces are ordered from fastest to slowest
+✅ /home/runner/work/repsi-run/repsi-run/test/pace_model_test.dart: race times are read the way a runner types them
+✅ /home/runner/work/repsi-run/repsi-run/test/run_controller_test.dart: uses the phone's own GPS when Google's location service refuses
+✅ /home/runner/work/repsi-run/repsi-run/test/run_controller_test.dart: says so when no GPS works, and does not keep retrying
+✅ /home/runner/work/repsi-run/repsi-run/test/run_tracker_test.dart: measures distance, time, pace and splits
+✅ /home/runner/work/repsi-run/repsi-run/test/run_tracker_test.dart: ignores poor fixes and impossible jumps
+✅ /home/runner/work/repsi-run/repsi-run/test/run_tracker_test.dart: pauses by itself when the runner stops
+✅ /home/runner/work/repsi-run/repsi-run/test/run_tracker_test.dart: does not count ground covered while paused
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_calendar_test.dart: the calendar shows tomorrow and opens its workout
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_calendar_test.dart: the calendar moves between months
+✅ /home/runner/work/repsi-run/repsi-run/test/plan_calendar_test.dart: every routine a plan can use exists
+✅ /home/runner/work/repsi-run/repsi-run/test/brand_test.dart: every exercise has a demonstration that plays
+✅ /home/runner/work/repsi-run/repsi-run/test/workout_engine_test.dart: walks through the steps and coaches pace
+✅ /home/runner/work/repsi-run/repsi-run/test/workout_engine_test.dart: a step can be skipped
+✅ /home/runner/work/repsi-run/repsi-run/test/widget_test.dart: the weekly chart shows the latest week and reacts to taps
+::endgroup::
+
+🎉 38 tests passed.
