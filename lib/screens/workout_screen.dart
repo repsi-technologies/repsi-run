@@ -31,6 +31,8 @@ class WorkoutScreen extends StatelessWidget {
       );
     }
     final routine = routines[workout.routineId];
+    final before = routines[routineBefore(workout.type)];
+    final after = routines[routineAfter(workout.type)];
     final runId = workout.runId;
     final hasRun = runId != null && app.runs.any((r) => r.id == runId);
     final totals = [
@@ -48,6 +50,7 @@ class WorkoutScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(workout.description, style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: 12),
+          if (before != null) _RoutineTile(heading: 'Before', routine: before),
           for (final step in workout.steps)
             ListTile(
               dense: true,
@@ -56,14 +59,9 @@ class WorkoutScreen extends StatelessWidget {
               subtitle: stepPace(step) == null ? null : Text(stepPace(step)!),
               trailing: Text(stepLength(step), style: numerals(16)),
             ),
+          if (after != null) _RoutineTile(heading: 'After', routine: after),
           if (routine != null)
-            for (final exercise in routine.exercises)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(exercise.name),
-                trailing: Text('${exercise.sets} x ${exercise.reps}'),
-              ),
+            for (final exercise in routine.exercises) _ExerciseRow(exercise: exercise),
           const SizedBox(height: 16),
           if (!workout.done)
             FilledButton(
@@ -72,7 +70,7 @@ class WorkoutScreen extends StatelessWidget {
                 context,
                 workout.isRun
                     ? RunScreen(workout: workout)
-                    : StrengthScreen(workoutId: workout.id),
+                    : StrengthScreen(routineId: workout.routineId ?? 'legs-a', workoutId: workout.id),
               ),
               child: Text(
                 !workout.isRun
@@ -93,6 +91,42 @@ class WorkoutScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ExerciseRow extends StatelessWidget {
+  const _ExerciseRow({required this.exercise});
+
+  final Exercise exercise;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      title: Text(exercise.name),
+      subtitle: Text(exercise.cue),
+      trailing: Text('${exercise.sets} x ${exercise.reps}'),
+    );
+  }
+}
+
+/// Exercises that belong with a run, folded away until needed.
+class _RoutineTile extends StatelessWidget {
+  const _RoutineTile({required this.heading, required this.routine});
+
+  final String heading;
+  final Routine routine;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      leading: const Icon(Icons.fitness_center),
+      title: Text('$heading: ${routine.title.toLowerCase()}'),
+      subtitle: Text(routine.about),
+      children: [for (final exercise in routine.exercises) _ExerciseRow(exercise: exercise)],
     );
   }
 }

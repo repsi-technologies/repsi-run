@@ -1,0 +1,5 @@
+project_id = "tliyrnacuirqhaztygms"
+
+# Strava's redirect cannot carry a Supabase login. See functions/strava/index.ts.
+[functions.strava]
+verify_jwt = false

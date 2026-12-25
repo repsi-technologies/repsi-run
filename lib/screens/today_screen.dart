@@ -12,6 +12,7 @@ import '../tracking/run_controller.dart';
 import '../training/stats.dart';
 import '../widgets/open_screen.dart';
 import '../widgets/workout_tile.dart';
+import 'exercises_screen.dart';
 import 'plan_setup_screen.dart';
 import 'run_detail_screen.dart';
 import 'run_screen.dart';
@@ -56,6 +57,15 @@ class TodayScreen extends StatelessWidget {
           ..._training(context, app, today),
           const SizedBox(height: 24),
           _ThisWeek(app: app, today: today),
+          const SizedBox(height: 8),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.fitness_center),
+            title: const Text('Exercises'),
+            subtitle: const Text('Warm-up, stretching, leg and core routines.'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openScreen(context, const ExercisesScreen()),
+          ),
           if (!app.signedIn)
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -103,7 +113,9 @@ class TodayScreen extends StatelessWidget {
     }
 
     final todays = plan.workoutsOn(today);
-    final next = plan.nextWorkoutAfter(today);
+    final tomorrow = addDays(today, 1);
+    final tomorrows = plan.workoutsOn(tomorrow);
+    final next = tomorrows.isEmpty ? plan.nextWorkoutAfter(tomorrow) : null;
     return [
       if (todays.isNotEmpty) ...[
         heading('Today'),
@@ -111,6 +123,12 @@ class TodayScreen extends StatelessWidget {
       ] else ...[
         heading(today.isBefore(plan.startDate) ? 'Your plan starts soon' : 'Rest day'),
         const Text('Nothing planned today.'),
+      ],
+      if (!tomorrow.isBefore(plan.startDate) && !tomorrow.isAfter(plan.raceDate)) ...[
+        const SizedBox(height: 16),
+        heading('Tomorrow'),
+        if (tomorrows.isEmpty) const Text('Rest day.'),
+        for (final workout in tomorrows) tile(workout),
       ],
       if (next != null) ...[
         const SizedBox(height: 16),

@@ -9,9 +9,12 @@ import '../training/strength_library.dart';
 
 /// Tick off each set; a rest timer starts by itself.
 class StrengthScreen extends StatefulWidget {
-  const StrengthScreen({super.key, required this.workoutId});
+  const StrengthScreen({super.key, required this.routineId, this.workoutId});
 
-  final String workoutId;
+  final String routineId;
+
+  /// The planned session to tick off, or null when done outside the plan.
+  final String? workoutId;
 
   @override
   State<StrengthScreen> createState() => _StrengthScreenState();
@@ -57,12 +60,12 @@ class _StrengthScreenState extends State<StrengthScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
-    final workout = app.plan?.workoutById(widget.workoutId);
-    final routine = routines[workout?.routineId];
-    if (workout == null || routine == null) {
+    final workoutId = widget.workoutId;
+    final routine = routines[widget.routineId];
+    if (routine == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text('This session is no longer in your plan.')),
+        body: const Center(child: Text('This routine is no longer in the app.')),
       );
     }
     final theme = Theme.of(context);
@@ -116,7 +119,7 @@ class _StrengthScreenState extends State<StrengthScreen> {
                 ),
               FilledButton(
                 onPressed: () async {
-                  await app.setWorkoutDone(workout.id, true);
+                  if (workoutId != null) await app.setWorkoutDone(workoutId, true);
                   if (context.mounted) Navigator.of(context).pop();
                 },
                 child: const Text('Finish session'),

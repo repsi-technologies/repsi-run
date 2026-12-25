@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../data/app_state.dart';
+import '../widgets/strava_section.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -197,6 +198,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
+          heading('Strava'),
+          const StravaSection(),
           heading('During a run'),
           toggle(
             'Voice coach',

@@ -10,6 +10,7 @@ import '../widgets/confirm_dialog.dart';
 import '../widgets/open_screen.dart';
 import '../widgets/route_map.dart';
 import '../widgets/run_form.dart';
+import '../widgets/run_sharing.dart';
 import '../widgets/run_stats.dart';
 
 class RunDetailScreen extends StatefulWidget {
@@ -95,6 +96,8 @@ class _RunDetailScreenState extends State<RunDetailScreen> {
             ),
             const SizedBox(height: 16),
             RunStats(run: run),
+            const SizedBox(height: 8),
+            RunSharing(run: run),
             SplitsTable(splits: run.splits),
             if (run.bestEffortsMs.isNotEmpty) ...[
               const SizedBox(height: 16),

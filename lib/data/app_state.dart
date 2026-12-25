@@ -23,6 +23,9 @@ class AppState extends ChangeNotifier {
   /// already been added to the history, so nothing can overwrite it.
   Run? recovered;
 
+  /// Called after a finished run is stored.
+  VoidCallback? onRunSaved;
+
   bool syncing = false;
   String? syncMessage;
   bool _syncAgain = false;
@@ -69,6 +72,7 @@ class AppState extends ChangeNotifier {
     if (workoutId != null) await setWorkoutDone(workoutId, true, runId: draft.run.id);
     notifyListeners();
     unawaited(syncNow());
+    onRunSaved?.call();
   }
 
   Future<void> updateRun(Run run) async {

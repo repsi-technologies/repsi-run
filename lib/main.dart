@@ -10,6 +10,7 @@ import 'config.dart';
 import 'data/app_state.dart';
 import 'data/local_store.dart';
 import 'data/sync_service.dart';
+import 'strava/strava_service.dart';
 import 'tracking/run_controller.dart';
 
 Future<void> main() async {
@@ -22,16 +23,20 @@ Future<void> main() async {
   final directory = await getApplicationDocumentsDirectory();
   final appState = AppState(LocalStore(directory), SyncService());
   await appState.load();
+  final strava = StravaService(appState);
+  await strava.load();
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<AppState>.value(value: appState),
+        ChangeNotifierProvider<StravaService>.value(value: strava),
         ChangeNotifierProvider<RunController>(create: (_) => RunController(appState)),
       ],
       child: const RepsiApp(),
     ),
   );
 
+  strava.start();
   unawaited(appState.syncNow());
 }

@@ -5,6 +5,7 @@ import '../core/format.dart';
 import '../data/app_state.dart';
 import '../models/plan.dart';
 import '../widgets/open_screen.dart';
+import '../widgets/plan_calendar.dart';
 import '../widgets/workout_tile.dart';
 import 'plan_setup_screen.dart';
 import 'workout_screen.dart';
@@ -42,19 +43,28 @@ class PlanScreen extends StatelessWidget {
                 ),
               ),
             )
-          : _PlanList(plan: plan),
+          : _PlanView(key: ValueKey(plan.id), plan: plan),
     );
   }
 }
 
-class _PlanList extends StatelessWidget {
-  const _PlanList({required this.plan});
+class _PlanView extends StatefulWidget {
+  const _PlanView({super.key, required this.plan});
 
   final TrainingPlan plan;
 
   @override
+  State<_PlanView> createState() => _PlanViewState();
+}
+
+class _PlanViewState extends State<_PlanView> {
+  bool _calendar = true;
+
+  @override
   Widget build(BuildContext context) {
+    final plan = widget.plan;
     final today = dateOnly(DateTime.now());
+    void open(Workout workout) => openScreen(context, WorkoutScreen(workoutId: workout.id));
     final current = plan.weekContaining(today)?.number ??
         (today.isBefore(plan.startDate) ? 1 : null);
     final goalTime = plan.goalTimeS;
@@ -66,35 +76,50 @@ class _PlanList extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${plan.goal.label} plan', style: Theme.of(context).textTheme.headlineSmall),
+              Text('${plan.goalLabel} plan', style: Theme.of(context).textTheme.headlineSmall),
               Text('Race day ${formatDate(plan.raceDate)}'),
               if (goalTime != null) Text('Goal time ${formatDuration(goalTime * 1000)}'),
               Text('${plan.weeks.length} weeks, ${plan.daysPerWeek} runs a week'),
             ],
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: true, label: Text('Calendar')),
+              ButtonSegment(value: false, label: Text('Weeks')),
+            ],
+            selected: {_calendar},
+            onSelectionChanged: (value) => setState(() => _calendar = value.first),
+          ),
+        ),
+        if (_calendar) PlanCalendar(plan: plan, today: today, onOpen: open),
+        if (!_calendar)
+          for (final week in plan.weeks)
+            ExpansionTile(
+              key: PageStorageKey<String>('${plan.id}-${week.number}'),
+              initiallyExpanded: week.number == current,
+              title: Text('Week ${week.number}: ${week.phase}'),
+              subtitle: Text(
+                'From ${formatDate(week.start)}, ${week.plannedKm.round()} km, '
+                '${week.workouts.where((w) => w.done).length} of ${week.workouts.length} done',
+              ),
+              children: [
+                for (final workout in week.workouts)
+                  WorkoutTile(
+                    workout: workout,
+                    onTap: () => open(workout),
+                  ),
+              ],
+            ),
+        const SizedBox(height: 16),
         for (final note in plan.notes)
           Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: ListTile(leading: const Icon(Icons.info_outline), title: Text(note)),
           ),
-        for (final week in plan.weeks)
-          ExpansionTile(
-            key: PageStorageKey<String>('${plan.id}-${week.number}'),
-            initiallyExpanded: week.number == current,
-            title: Text('Week ${week.number}: ${week.phase}'),
-            subtitle: Text(
-              'From ${formatDate(week.start)}, ${week.plannedKm.round()} km, '
-              '${week.workouts.where((w) => w.done).length} of ${week.workouts.length} done',
-            ),
-            children: [
-              for (final workout in week.workouts)
-                WorkoutTile(
-                  workout: workout,
-                  onTap: () => openScreen(context, WorkoutScreen(workoutId: workout.id)),
-                ),
-            ],
-          ),
+        const SizedBox(height: 16),
       ],
     );
   }

@@ -95,6 +95,14 @@ class LocalStore {
 
   Future<void> savePlan(TrainingPlan plan) => _write('plan.json', plan.toJson());
 
+  /// The Strava connection. It holds sign-in tokens, so it is never synced.
+  Future<Map<String, dynamic>> loadStrava() async {
+    final data = await _read('strava.json');
+    return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  }
+
+  Future<void> saveStrava(Map<String, dynamic> data) => _write('strava.json', data);
+
   /// The run being recorded, kept so it survives the app being closed.
   Future<RunDraft?> loadDraft() async {
     final data = await _read('draft.json');
