@@ -1,5 +1,3 @@
-import 'dart:ui' show FontFeature;
-
 import 'package:material_ui/material_ui.dart';
 
 /// Colours taken from the sport: a blue running track, white lane paint and the
