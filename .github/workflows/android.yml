@@ -1,10 +1,12 @@
 # Checks and builds the app on every push to main, then uses it on small emulators.
+# For a version tag such as v1.0.0 it then publishes that same APK as a release.
 name: Android
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -112,6 +114,27 @@ jobs:
         with:
           name: logs-api${{ matrix.api }}${{ matrix.job }}
           path: out
+
+  # Publishes the tested APK. The notes are in docs/releases/<tag>.md.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, emulator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: repsi-run-apk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          grep -q "^version: ${TAG#v}+" pubspec.yaml
+          mv app-release.apk "repsi-run-${TAG#v}.apk"
+          sha256sum "repsi-run-${TAG#v}.apk" > SHA256.txt
+          gh release create "$TAG" "repsi-run-${TAG#v}.apk" SHA256.txt --verify-tag --latest --title "Repsi Run ${TAG#v}" --notes-file "docs/releases/$TAG.md"
 
   # Puts logs on a branch of their own, where they can be read without signing in.
   report:
