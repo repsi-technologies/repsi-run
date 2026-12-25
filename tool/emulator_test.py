@@ -148,34 +148,46 @@ class Gps(threading.Thread):
             time.sleep(max(0.0, 1 - (time.time() - now)))
 
 
+def keep_report(title):
+    """Saves what Android logged about the app since it was last opened."""
+    lines = [l for l in adb("logcat", "-d", "-b", "main,system,crash", check=False).splitlines()
+             if re.search(r" F DEBUG| F libc|ActivityManager|ActivityTaskManager|AndroidRuntime: .*(FATAL|at )|flutter|repsi", l)]
+    with open(f"{OUT}/crashes.txt", "a", encoding="utf-8") as f:
+        f.write(f"===== {title}\n" + "\n".join(lines[-250:]) + "\n")
+    return "\n".join(lines)
+
+
 def open_app(fresh=False):
     """Opens the app and says how that went. A freeze that is not the emulator's
     own graphics driver (seen on Android 10, absent on real phones) raises."""
     shell("pm", "clear", APP) if fresh else shell("am", "force-stop", APP)
-    shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
-    end = time.time() + 25
-    while time.time() < end:
-        pid = shell("pidof", APP, check=False).strip()
-        if not pid:
-            time.sleep(4)  # Android is still writing its report
-            adb("root", check=False)
-            adb("wait-for-device")
-            report = shell("ls -t /data/tombstones/tombstone_* | head -1 | xargs -r head -c 20000", check=False)
-            lines = [l for l in adb("logcat", "-d", check=False).splitlines() if re.search(r" F (DEBUG|libc) ", l)]
-            with open(f"{OUT}/crashes.txt", "a", encoding="utf-8") as f:
-                f.write(report + "\n--- log\n" + "\n".join(lines[-80:]) + "\n=====\n")
-            adb("logcat", "-c", check=False)
-            return "crashed"
+    adb("logcat", "-c", check=False)
+    started = shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    begun, gone, pid = time.time(), 0, ""
+    while time.time() < begun + 25:
+        now = shell("pidof", APP, check=False).strip()
+        # Right after a forced close there can be a moment without a process.
+        gone = 0 if now else gone + 1
+        pid = now or pid
+        if gone >= 8:
+            time.sleep(3)  # Android is still writing its report
+            report = keep_report("not running. am start said: " + " ".join(started.split()))
+            return "crashed" if "Fatal signal" in report or "FATAL EXCEPTION" in report else "closed"
+        if gone:
+            time.sleep(0.5)
+            continue
         shell("rm", "-f", "/sdcard/ui.xml", check=False)
         shell("uiautomator", "dump", "/sdcard/ui.xml", check=False)
         if "Start free run" in shell("cat", "/sdcard/ui.xml", check=False):
             return "fine"
         time.sleep(0.5)
     adb("root", check=False)
+    time.sleep(2)
     adb("wait-for-device")
     stack = shell("debuggerd", "-b", pid, check=False, timeout=30)
     if "QemuPipeStream" in stack and "gralloc.ranchu" in stack:
         return "driver hung"
+    keep_report("frozen")
     raise AssertionError("the app froze while opening")
 
 
@@ -217,15 +229,15 @@ try:
     shell("cmd", "location", "set-location-enabled", "true", check=False)
     adb("logcat", "-c", check=False)
     if sys.argv[3:] == ["starts"]:
-        hung = crashed = 0
-        for i in range(40):
-            result = open_app(fresh=i % 2 == 0)
-            hung += result == "driver hung"
-            crashed += result == "crashed"
-            log(f"start {i + 1} {result}")
-        log(f"40 starts: {40 - hung - crashed} fine, {hung} hung in the emulator's driver, {crashed} crashed")
-        assert hung <= 15, "too few starts to judge"
-        assert not crashed, "the app crashed, see crashes.txt"
+        count = 100 if api == 29 else 40
+        results = []
+        for i in range(count):
+            results.append(open_app(fresh=i % 2 == 0))
+            log(f"start {i + 1} {results[-1]}")
+        totals = {r: results.count(r) for r in sorted(set(results))}
+        log(f"{count} starts: {totals}")
+        assert results.count("driver hung") <= count * 0.4, "too few starts to judge"
+        assert not {"crashed", "closed"} & set(results), "the app did not stay open, see crashes.txt"
         log("PASSED")
         sys.exit()
     gps.start()
