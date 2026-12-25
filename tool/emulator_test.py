@@ -157,9 +157,14 @@ def open_app(fresh=False):
     while time.time() < end:
         pid = shell("pidof", APP, check=False).strip()
         if not pid:
+            time.sleep(4)  # Android is still writing its report
+            adb("root", check=False)
+            adb("wait-for-device")
+            report = shell("ls -t /data/tombstones/tombstone_* | head -1 | xargs -r head -c 20000", check=False)
+            lines = [l for l in adb("logcat", "-d", check=False).splitlines() if re.search(r" F (DEBUG|libc) ", l)]
             with open(f"{OUT}/crashes.txt", "a", encoding="utf-8") as f:
-                f.write(adb("logcat", "-d", "-b", "crash", check=False) + "\n=====\n")
-            adb("logcat", "-b", "crash", "-c", check=False)
+                f.write(report + "\n--- log\n" + "\n".join(lines[-80:]) + "\n=====\n")
+            adb("logcat", "-c", check=False)
             return "crashed"
         shell("rm", "-f", "/sdcard/ui.xml", check=False)
         shell("uiautomator", "dump", "/sdcard/ui.xml", check=False)
