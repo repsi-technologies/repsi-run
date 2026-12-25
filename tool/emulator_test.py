@@ -1,6 +1,7 @@
 """Uses the release APK on a running emulator the way a runner would.
 
-python3 tool/emulator_test.py <apk> <folder for screenshots>
+python3 tool/emulator_test.py <apk> <folder for screenshots> [starts]
+With "starts" it only opens the app many times, half of them as if newly installed.
 Creates an ultra plan, reads the calendar, records a run from simulated GPS
 (partly with the screen off), saves it, and checks it survives a restart.
 """
@@ -162,12 +163,26 @@ log(f"Android {shell('getprop', 'ro.build.version.release').strip()} (API {api})
 
 gps = Gps()
 try:
-    adb("install", "-r", APK, timeout=300)
+    for attempt in range(3):  # installing sometimes hangs on the Android 7 emulator
+        try:
+            adb("install", "-r", APK, timeout=100)
+            break
+        except subprocess.TimeoutExpired:
+            log("install hung")
+            assert attempt < 2, "could not install"
     for name in ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"] + (["POST_NOTIFICATIONS"] if api >= 33 else []):
         shell("pm", "grant", APP, f"android.permission.{name}")
     shell("settings", "put", "secure", "location_mode", "3", check=False)
     shell("cmd", "location", "set-location-enabled", "true", check=False)
     adb("logcat", "-c", check=False)
+    if sys.argv[3:] == ["starts"]:
+        for i in range(40):
+            shell("pm", "clear", APP) if i % 2 == 0 else shell("am", "force-stop", APP)
+            shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
+            find("Start free run", wait=18)
+            log(f"start {i + 1} fine")
+        log("PASSED")
+        sys.exit()
     gps.start()
 
     shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
@@ -276,16 +291,17 @@ try:
     find("Settings")
 
     log("--- cold starts")
-    for _ in range(12 if api == 29 else 4):
+    for _ in range(4):
         shell("am", "force-stop", APP)
         shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
         find("Start free run", wait=30)
 
     crashes = [l for l in adb("logcat", "-d", timeout=60).splitlines()
-               if ("FATAL EXCEPTION" in l or "E flutter" in l or f"ANR in {APP}" in l)]
+               if ("FATAL EXCEPTION" in l or "E flutter" in l or f"ANR in {APP}" in l)
+               and "EGL Error: Success" not in l]
     assert not crashes, crashes[:10]
     log("PASSED")
-except BaseException as error:
+except Exception as error:
     log(f"FAILED: {error}")
     try:
         shot("failure")

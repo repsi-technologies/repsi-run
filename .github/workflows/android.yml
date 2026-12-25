@@ -73,6 +73,7 @@ jobs:
         include:
           - { api: 24, target: default, ram: 1536M }
           - { api: 29, target: default, ram: 1536M }
+          - { api: 29, target: default, ram: 1536M, job: starts }
           - { api: 30, target: default, ram: 2048M }
           - { api: 33, target: default, ram: 2048M }
           - { api: 36, target: google_apis, ram: 2048M }
@@ -96,7 +97,7 @@ jobs:
           ram-size: ${{ matrix.ram }}
           disk-size: 3072M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 tool/emulator_test.py app-release.apk out > emulator.log 2>&1
+          script: python3 tool/emulator_test.py app-release.apk out ${{ matrix.job }} > emulator.log 2>&1
       - if: always()
         run: |
           mkdir -p out
@@ -105,7 +106,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: logs-api${{ matrix.api }}
+          name: logs-api${{ matrix.api }}${{ matrix.job }}
           path: out
 
   # Puts logs on a branch of their own, where they can be read without signing in.

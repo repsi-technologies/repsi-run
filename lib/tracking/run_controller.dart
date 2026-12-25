@@ -50,6 +50,7 @@ class RunController extends ChangeNotifier {
   int _ticksSinceDraft = 0;
   int _announcedKm = 0;
   bool _wasAutoPaused = false;
+  bool _switching = false;
 
   bool get active => status == RunStatus.running || status == RunStatus.paused;
 
@@ -75,8 +76,26 @@ class RunController extends ChangeNotifier {
     }
     await _voice.init();
     if (generation != _generation) return;
-    _subscription = _location.fixes().listen(_onFix, onError: _onError);
+    _listen();
     notifyListeners();
+  }
+
+  void _listen({bool direct = false}) {
+    _subscription = _location.fixes(direct: direct).listen(
+          _onFix,
+          onError: direct ? _onError : (Object _) => unawaited(_useOwnGps()),
+        );
+  }
+
+  /// Carries on with the phone's own GPS when Google's service fails.
+  Future<void> _useOwnGps() async {
+    final failed = _subscription;
+    if (failed == null || _switching) return;
+    _switching = true;
+    await failed.cancel();
+    _switching = false;
+    // The run may have ended or been closed in the meantime.
+    if (identical(_subscription, failed)) _listen(direct: true);
   }
 
   void begin() {

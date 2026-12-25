@@ -44,9 +44,13 @@ class LocationSource {
   }
 
   /// One fix a second. The foreground service keeps it going with the screen off.
-  Stream<GpsFix> fixes() {
+  ///
+  /// Google's location service can refuse, for example when its accuracy setting
+  /// is off. [direct] skips it and uses the phone's own GPS.
+  Stream<GpsFix> fixes({bool direct = false}) {
     final settings = AndroidSettings(
       accuracy: LocationAccuracy.best,
+      forceLocationManager: direct,
       distanceFilter: 0,
       intervalDuration: const Duration(seconds: 1),
       foregroundNotificationConfig: const ForegroundNotificationConfig(
