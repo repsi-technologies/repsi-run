@@ -3,6 +3,11 @@ import 'package:repsi_run/core/format.dart';
 import 'package:repsi_run/training/pace_model.dart';
 
 void main() {
+  test('ultra times are read as hours and minutes', () {
+    expect(parseRaceTime('12:30', hoursFirst: true), 12 * 3600 + 30 * 60);
+    expect(parseRaceTime('12:30'), 12 * 60 + 30);
+  });
+
   test('a 19:57 5K is a VDOT of about 50', () {
     expect(PaceModel.vdot(5000, 1197), closeTo(50, 0.2));
   });

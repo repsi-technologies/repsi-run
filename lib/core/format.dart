@@ -76,8 +76,9 @@ DateTime parseDateKey(String key) {
 /// Reads "25", "25:30" or "1:55:00" into seconds.
 ///
 /// With [longRace] set, "4:15" means 4 hours 15 minutes rather than
-/// 4 minutes 15 seconds, which is what a marathon runner types.
-int? parseRaceTime(String input, {bool longRace = false}) {
+/// 4 minutes 15 seconds, which is what a marathon runner types. With
+/// [hoursFirst] set, that is also true of "12:30", as in an ultra.
+int? parseRaceTime(String input, {bool longRace = false, bool hoursFirst = false}) {
   final parts = input.trim().split(':');
   if (parts.length > 3) return null;
   final numbers = <int>[];
@@ -88,7 +89,7 @@ int? parseRaceTime(String input, {bool longRace = false}) {
   }
   if (numbers.length == 1) return numbers[0] * 60;
   if (numbers.length == 2) {
-    if (longRace && numbers[0] < 10) return numbers[0] * 3600 + numbers[1] * 60;
+    if (hoursFirst || (longRace && numbers[0] < 10)) return numbers[0] * 3600 + numbers[1] * 60;
     return numbers[0] * 60 + numbers[1];
   }
   return numbers[0] * 3600 + numbers[1] * 60 + numbers[2];

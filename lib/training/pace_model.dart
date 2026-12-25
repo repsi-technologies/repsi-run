@@ -22,7 +22,15 @@ class TrainingPaces {
 /// Jack Daniels' VDOT model: one fitness number from a race or time trial,
 /// from which training paces and race predictions follow.
 class PaceModel {
+  static const _marathonM = 42195.0;
+
   static double vdot(double distanceM, double timeS) {
+    if (distanceM > _marathonM) {
+      // The formula stops being realistic past the marathon, where runners slow
+      // down much more, so longer races are first turned into a marathon time.
+      timeS /= math.pow(distanceM / _marathonM, 1.15);
+      distanceM = _marathonM;
+    }
     final minutes = timeS / 60;
     final speed = distanceM / minutes; // metres per minute
     final vo2 = -4.60 + 0.182258 * speed + 0.000104 * speed * speed;

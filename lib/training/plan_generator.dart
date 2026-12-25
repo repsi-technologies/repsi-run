@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../core/format.dart';
 import '../core/ids.dart';
 import '../models/plan.dart';
+import '../models/settings.dart';
 import 'pace_model.dart';
 
 /// What the runner tells us when asking for a plan.
@@ -16,6 +17,10 @@ class PlanRequest {
     this.current5kTimeS,
     this.raceDate,
     this.currentWeeklyKm = 0,
+    this.distanceM,
+    this.experience = Experience.regular,
+    this.weightKg,
+    this.heightCm,
   });
 
   final GoalDistance goal;
@@ -32,6 +37,38 @@ class PlanRequest {
   final int? current5kTimeS;
   final DateTime? raceDate;
   final double currentWeeklyKm;
+
+  /// Race distance for an ultra or a custom goal.
+  final double? distanceM;
+  final Experience experience;
+  final double? weightKg;
+  final double? heightCm;
+
+  double get meters => distanceM ?? goal.meters;
+
+  String get label => goalName(goal, meters);
+
+  /// The standard race whose training suits this distance best.
+  GoalDistance get kind {
+    if (goal != GoalDistance.custom) return goal;
+    if (meters <= 7000) return GoalDistance.fiveK;
+    if (meters <= 15000) return GoalDistance.tenK;
+    if (meters <= 25000) return GoalDistance.half;
+    return meters <= 43000 ? GoalDistance.marathon : GoalDistance.ultra;
+  }
+
+  double? get bmi {
+    final weight = weightKg;
+    final height = heightCm;
+    if (weight == null || height == null || height <= 0) return null;
+    return weight / (height * height / 10000);
+  }
+
+  /// Every step lands harder on a heavier runner.
+  bool get highImpact => (bmi ?? 0) >= 30;
+
+  /// Build up more slowly, with one hard day a week at first.
+  bool get careful => experience == Experience.beginner || highImpact;
 }
 
 class _Profile {
@@ -133,6 +170,35 @@ const _profiles = <GoalDistance, _Profile>{
   ),
 };
 
+/// Ultra training: more easy distance and longer long runs as the race grows.
+_Profile _ultraProfile(double raceKm) {
+  final extra = math.min(raceKm, 100.0) - 50;
+  return _Profile(
+    defaultWeeks: 20,
+    minWeeks: 14,
+    maxWeeks: 28,
+    peakKm: 70 + extra * 0.4,
+    defaultKm: 40,
+    longStartKm: 16,
+    longPeakKm: 36 + extra * 0.16,
+    longStepKm: 2.5,
+    longShare: 0.5,
+    taper: const [0.75, 0.55, 0.35],
+    intervals: const [[6, 600], [6, 800], [5, 1000], [6, 1000], [4, 1600]],
+    tempos: const [[1, 20], [2, 12], [2, 15], [3, 10], [2, 20], [3, 15]],
+  );
+}
+
+/// Ultra weeks have one hard day and a second longer run on tired legs.
+const _ultraLayouts = <int, Map<int, String>>{
+  3: {3: 'quality', 5: 'easy', 0: 'long'},
+  4: {1: 'second', 3: 'quality', 5: 'easy', 0: 'long'},
+  5: {1: 'second', 3: 'quality', 4: 'easy', 5: 'easy', 0: 'long'},
+  6: {1: 'second', 2: 'easy', 3: 'quality', 4: 'easy', 5: 'easy', 0: 'long'},
+};
+
+const _ultraStrengthDays = [2, 4];
+
 /// Running days as offsets from the long run day.
 const _layouts = <int, Map<int, String>>{
   3: {2: 'quality', 4: 'easy', 0: 'long'},
@@ -182,14 +248,15 @@ bool _isRecovery(int index, int buildWeeks) =>
     (index + 1) % 4 == 0 && index != buildWeeks - 1;
 
 TrainingPlan _goalPlan(PlanRequest r) {
-  final profile = _profiles[r.goal]!;
+  final ultra = r.kind == GoalDistance.ultra;
+  final profile = ultra ? _ultraProfile(r.meters / 1000) : _profiles[r.kind]!;
   final days = r.daysPerWeek.clamp(3, 6).toInt();
   final start = dateOnly(r.startDate);
-  final notes = <String>[];
+  final notes = _bodyNotes(r);
 
   final startVdot = PaceModel.vdot(5000, r.current5kTimeS!.toDouble());
   final goalVdot =
-      r.goalTimeS == null ? null : PaceModel.vdot(r.goal.meters, r.goalTimeS!.toDouble());
+      r.goalTimeS == null ? null : PaceModel.vdot(r.meters, r.goalTimeS!.toDouble());
 
   // Without a race date the plan is long enough to reach the goal, counting on
   // about one VDOT point every five weeks.
@@ -202,7 +269,7 @@ TrainingPlan _goalPlan(PlanRequest r) {
   final weeks =
       available == null ? ownWeeks : math.max(1, math.min(available, profile.maxWeeks));
   if (available != null && available < profile.minWeeks) {
-    notes.add('Your race is only $available weeks away. A ${r.goal.label} build usually '
+    notes.add('Your race is only $available weeks away. A ${r.label} build usually '
         'needs at least ${profile.minWeeks}, so treat this as a short sharpening block.');
   }
   // Without a race date, pick the long run day that starts week 1 closest to today.
@@ -214,18 +281,28 @@ TrainingPlan _goalPlan(PlanRequest r) {
   final reachable = startVdot + weeks / 5;
   final endVdot =
       goalVdot == null ? reachable : math.max(startVdot, math.min(goalVdot, reachable));
-  final raceKm = r.goal.meters / 1000;
+  final raceKm = r.meters / 1000;
   final racePace = goalVdot != null && goalVdot <= endVdot + 0.05
       ? r.goalTimeS! / raceKm
-      : PaceModel.predictSeconds(endVdot, r.goal.meters) / raceKm;
+      : PaceModel.predictSeconds(endVdot, r.meters) / raceKm;
 
   if (goalVdot != null && goalVdot > reachable + 0.5) {
-    final realistic = (PaceModel.predictSeconds(endVdot, r.goal.meters) * 1000).round();
+    final realistic = (PaceModel.predictSeconds(endVdot, r.meters) * 1000).round();
     notes.add('${formatDuration(r.goalTimeS! * 1000)} is ambitious for $weeks weeks. '
         'This plan builds toward about ${formatDuration(realistic)}. '
         'Start a new plan afterwards to close the gap.');
   }
-  if (r.goal == GoalDistance.marathon) {
+  if (ultra) {
+    if (r.currentWeeklyKm < 35 || r.experience == Experience.beginner) {
+      notes.add('An ultra is safest after a marathon, from a base of 35 km a week or more. '
+          'If this feels like too much, train for a shorter race first.');
+    }
+    notes.add('Finish times for an ultra are rough guesses. Hills, heat and trail change them '
+        'a lot, so run by effort and walk the climbs.');
+    notes.add('Use your long runs to practise eating and drinking: '
+        'something small every 30 to 40 minutes.');
+  }
+  if (r.kind == GoalDistance.marathon) {
     if (r.currentWeeklyKm < 20) {
       notes.add('A marathon block is safest from a base of 20 km a week or more. '
           'If this feels like too much, train for a half marathon first.');
@@ -235,7 +312,13 @@ TrainingPlan _goalPlan(PlanRequest r) {
   }
 
   // Weekly distance.
-  final peakKm = profile.peakKm * _dayFactor[days]!;
+  final experienceFactor = switch (r.experience) {
+    Experience.beginner => 0.85,
+    Experience.regular => 1.0,
+    Experience.experienced => 1.15,
+  };
+  final peakKm = profile.peakKm * _dayFactor[days]! * experienceFactor;
+  final growth = r.careful ? 1.07 : 1.09;
   final startKm = r.currentWeeklyKm > 0
       ? math.min(math.max(r.currentWeeklyKm, 8.0), peakKm * 0.8)
       : math.min(profile.defaultKm * 0.7, peakKm * 0.8);
@@ -249,7 +332,7 @@ TrainingPlan _goalPlan(PlanRequest r) {
       volumes.add(level * 0.8);
       continue;
     }
-    if (i > 0) level = math.min(peakKm, level * 1.09);
+    if (i > 0) level = math.min(peakKm, level * growth);
     volumes.add(level);
   }
   for (final factor in taper) {
@@ -261,9 +344,10 @@ TrainingPlan _goalPlan(PlanRequest r) {
   for (var i = 0; i < buildWeeks; i++) {
     if (!_isRecovery(i, buildWeeks)) buildCount++;
   }
-  // Time on feet is what counts, so long runs stop at about 3 hours 30.
+  // Time on feet is what counts, so long runs stop at about 3 hours 30, or
+  // 5 hours for an ultra.
   final startPaces = PaceModel.paces(startVdot);
-  final longLimitKm = 210 * 60 / ((startPaces.easyFast + startPaces.easySlow) / 2);
+  final longLimitKm = (ultra ? 300 : 210) * 60 / ((startPaces.easyFast + startPaces.easySlow) / 2);
   final longPeakKm = math.min(profile.longPeakKm, longLimitKm);
   var longKm = math.min(
     math.min(profile.longStartKm, longPeakKm),
@@ -288,7 +372,7 @@ TrainingPlan _goalPlan(PlanRequest r) {
   for (var k = 0; k < taper.length - 1; k++) {
     longs.add(peakLong * (k == 0 ? 0.7 : 0.5));
   }
-  if (r.goal == GoalDistance.marathon && buildWeeks >= 8 && peakLong < 27) {
+  if (r.kind == GoalDistance.marathon && buildWeeks >= 8 && peakLong < 27) {
     notes.add(longPeakKm < 27
         ? 'Long runs stop at about 3 hours 30, so yours peak near ${peakLong.round()} km. '
             'Walk breaks on race day are fine.'
@@ -320,18 +404,29 @@ TrainingPlan _goalPlan(PlanRequest r) {
       final easyOffsets = <int>[];
 
       // Someone on a small weekly distance starts with one hard day, not two.
-      final gentle = startKm < 16 && i < math.min(4, buildWeeks ~/ 2);
+      final gentle = (startKm < 16 && i < math.min(4, buildWeeks ~/ 2)) ||
+          (r.careful && i < math.min(6, buildWeeks ~/ 2));
       // Warm-ups, fast reps and tempo minutes all scale with the week.
       final warmUpMin = volumes[i] < 20 ? 6 : (volumes[i] < 30 ? 8 : 10);
       final tempoCap = math.max(10, volumes[i].round());
 
-      for (final entry in _layouts[days]!.entries) {
+      for (final entry in (ultra ? _ultraLayouts : _layouts)[days]!.entries) {
         var slot = entry.value;
         if (slot == 'quality') slot = i.isEven || gentle ? 'intervals' : 'tempo';
         if (slot == 'tempo' && (recovery || gentle)) slot = 'easy';
 
         if (slot == 'easy') {
           easyOffsets.add(entry.key);
+        } else if (slot == 'second') {
+          final workout = _easy(
+            dayFor(entry.key),
+            _half(math.max(3.0, long * 0.5)),
+            paces,
+            title: 'Back-to-back run',
+            lead: 'Easy running on tired legs, the day after your long run. Walk when you need to.',
+          );
+          qualityKm += workout.distanceKm;
+          workouts.add(workout);
         } else if (slot == 'intervals') {
           final spec = profile.intervals[math.min(intervalCount, profile.intervals.length - 1)];
           var reps = spec[0];
@@ -372,12 +467,12 @@ TrainingPlan _goalPlan(PlanRequest r) {
           qualityKm += workout.distanceKm;
           workouts.add(workout);
         } else {
-          final fastFinish = (r.goal == GoalDistance.half || r.goal == GoalDistance.marathon) &&
+          final fastFinish = (r.kind == GoalDistance.half || r.kind == GoalDistance.marathon) &&
               !recovery &&
               !taperWeek &&
               i >= buildWeeks ~/ 2 &&
               i.isOdd;
-          final goalPace = PaceModel.predictSeconds(vdot, r.goal.meters) / raceKm;
+          final goalPace = PaceModel.predictSeconds(vdot, r.meters) / raceKm;
           workouts.add(_longRun(dayFor(entry.key), long, paces, fastFinish ? goalPace : null));
         }
       }
@@ -394,10 +489,10 @@ TrainingPlan _goalPlan(PlanRequest r) {
         }
       }
 
-      final strength = _strengthDays[days]!;
+      final strength = ultra ? _ultraStrengthDays : _strengthDays[days]!;
       for (var n = 0; n < strength.length; n++) {
         if (taperWeek && n > 0) break;
-        workouts.add(_strength(dayFor(strength[n]), (i + n).isEven ? 'legs-a' : 'legs-b'));
+        workouts.add(_strength(dayFor(strength[n]), _strengthRoutine(i * 2 + n, r)));
       }
     }
 
@@ -426,6 +521,7 @@ TrainingPlan _goalPlan(PlanRequest r) {
   return TrainingPlan(
     id: newId(),
     goal: r.goal,
+    distanceM: r.meters,
     goalTimeS: r.goalTimeS,
     startDate: weekStart(0).isBefore(start) ? start : weekStart(0),
     raceDate: raceDay,
@@ -435,6 +531,26 @@ TrainingPlan _goalPlan(PlanRequest r) {
     notes: notes,
     updatedAt: DateTime.now().toUtc(),
   );
+}
+
+List<String> _bodyNotes(PlanRequest r) {
+  final bmi = r.bmi;
+  return [
+    if (r.highImpact)
+      'This plan builds up gently at first and leaves out jumping, to protect your knees and '
+          'shins. If you are new to exercise, check with a doctor before you start.'
+    else if (r.experience == Experience.beginner && r.current5kTimeS != null)
+      'This plan builds up gently, with one hard day a week at first.',
+    if (bmi != null && bmi < 18.5)
+      'Your weight is low for your height. Eat enough to fuel the training, and talk to a '
+          'doctor before you raise your distance.',
+  ];
+}
+
+/// Alternates leg and core work. Routine B has jumps, so it is not for everyone.
+String _strengthRoutine(int session, PlanRequest r) {
+  final id = const ['legs-a', 'legs-b', 'legs-a', 'core'][session % 4];
+  return id == 'legs-b' && r.highImpact ? 'core' : id;
 }
 
 TrainingPlan _beginnerPlan(PlanRequest r) {
@@ -503,10 +619,11 @@ TrainingPlan _beginnerPlan(PlanRequest r) {
     startVdot: 0,
     weeks: weeks,
     notes: [
+      ..._bodyNotes(r),
       'This plan takes you to 5 km non-stop with run and walk sessions, 3 days a week. '
           'Repeat a week if it felt very hard.',
       if (r.goal != GoalDistance.fiveK)
-        'When you finish, create your ${r.goal.label} plan using your new 5K time.',
+        'When you finish, create your ${r.label} plan using your new 5K time.',
     ],
     updatedAt: DateTime.now().toUtc(),
   );
@@ -518,7 +635,8 @@ List<Workout> _raceWeek(
   double racePace,
   TrainingPaces paces,
 ) {
-  final marathon = r.goal == GoalDistance.marathon;
+  final ultra = r.kind == GoalDistance.ultra;
+  final marathon = ultra || r.kind == GoalDistance.marathon;
   return [
     _easy(addDays(raceDay, -4), marathon ? 6.0 : 4.0, paces),
     _strength(addDays(raceDay, -3), 'mobility'),
@@ -542,16 +660,17 @@ List<Workout> _raceWeek(
     _runWorkout(
       date: raceDay,
       type: WorkoutType.race,
-      title: '${r.goal.label} race day',
+      title: '${r.label} race day',
       description: 'Aim for ${formatPace(racePace)} per km. '
-          'Start a little slower than you want to.',
+          '${ultra ? 'That includes walking the climbs and stopping to eat.' : 'Start a little slower than you want to.'}',
       steps: [
         WorkoutStep(
           kind: StepKind.run,
-          label: '${r.goal.label} race',
-          distanceM: r.goal.meters,
-          paceFastS: racePace - 5,
-          paceSlowS: racePace + 5,
+          label: '${r.label} race',
+          distanceM: r.meters,
+          paceFastS: racePace - (ultra ? 30 : 5),
+          paceSlowS: racePace + (ultra ? 30 : 5),
+          alertSlow: !ultra,
         ),
       ],
       easyPace: paces.easySlow,
@@ -618,11 +737,18 @@ Workout _tempo(DateTime date, int blocks, int minutes, TrainingPaces paces, int 
   );
 }
 
-Workout _easy(DateTime date, double km, TrainingPaces paces) => _runWorkout(
+Workout _easy(
+  DateTime date,
+  double km,
+  TrainingPaces paces, {
+  String title = 'Easy run',
+  String lead = 'Relaxed, conversational running.',
+}) =>
+    _runWorkout(
       date: date,
       type: WorkoutType.easy,
-      title: 'Easy run',
-      description: 'Relaxed, conversational running at ${formatPace(paces.easyFast)} to '
+      title: title,
+      description: '$lead Aim for ${formatPace(paces.easyFast)} to '
           '${formatPace(paces.easySlow)} per km. Slower is fine.',
       steps: [
         WorkoutStep(
@@ -691,6 +817,7 @@ Workout _strength(DateTime date, String routineId) {
   final title = switch (routineId) {
     'legs-a' => 'Leg strength A',
     'legs-b' => 'Leg strength B',
+    'core' => 'Core strength',
     _ => 'Mobility',
   };
   return Workout(
@@ -698,9 +825,11 @@ Workout _strength(DateTime date, String routineId) {
     date: date,
     type: WorkoutType.strength,
     title: title,
-    description: routineId == 'mobility'
-        ? 'Gentle stretching to stay loose.'
-        : 'Legs, hips and core work that protects you from injury.',
+    description: switch (routineId) {
+      'mobility' => 'Gentle stretching to stay loose.',
+      'core' => 'A strong middle keeps your form together when you are tired.',
+      _ => 'Legs, hips and core work that protects you from injury.',
+    },
     durationMin: routineId == 'mobility' ? 15 : 25,
     routineId: routineId,
   );

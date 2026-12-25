@@ -92,8 +92,9 @@ class ProgressScreen extends StatelessWidget {
           if (vdot != null) ...[
             heading('Race predictions'),
             for (final goal in GoalDistance.values)
+              if (goal != GoalDistance.custom)
               row(
-                goal.label,
+                goal == GoalDistance.ultra ? '50 km ultra' : goal.label,
                 formatDuration((PaceModel.predictSeconds(vdot, goal.meters) * 1000).round()),
               ),
             Text(

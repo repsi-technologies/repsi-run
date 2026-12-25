@@ -1,6 +1,6 @@
 import '../core/format.dart';
 
-enum GoalDistance { fiveK, tenK, half, marathon }
+enum GoalDistance { fiveK, tenK, half, marathon, ultra, custom }
 
 extension GoalDistanceInfo on GoalDistance {
   String get label => switch (this) {
@@ -8,14 +8,30 @@ extension GoalDistanceInfo on GoalDistance {
         GoalDistance.tenK => '10K',
         GoalDistance.half => 'Half marathon',
         GoalDistance.marathon => 'Marathon',
+        GoalDistance.ultra => 'Ultra',
+        GoalDistance.custom => 'My own distance',
       };
 
+  /// The usual race distance. Ultra and custom plans carry their own.
   double get meters => switch (this) {
         GoalDistance.fiveK => 5000,
         GoalDistance.tenK => 10000,
         GoalDistance.half => 21097.5,
         GoalDistance.marathon => 42195,
+        GoalDistance.ultra => 50000,
+        GoalDistance.custom => 5000,
       };
+}
+
+/// The race name to show: "Half marathon", "80 km ultra" or "12.5 km".
+String goalName(GoalDistance goal, double meters) {
+  final km = meters / 1000;
+  final text = km == km.roundToDouble() ? '${km.round()}' : km.toStringAsFixed(1);
+  return switch (goal) {
+    GoalDistance.ultra => '$text km ultra',
+    GoalDistance.custom => '$text km',
+    _ => goal.label,
+  };
 }
 
 enum WorkoutType { easy, long, tempo, intervals, runWalk, strength, race }
@@ -208,11 +224,13 @@ class TrainingPlan {
     required this.weeks,
     required this.updatedAt,
     this.goalTimeS,
+    double? distanceM,
     this.notes = const [],
-  });
+  }) : _distanceM = distanceM;
 
   final String id;
   final GoalDistance goal;
+  final double? _distanceM;
   final int? goalTimeS;
   final DateTime startDate;
   final DateTime raceDate;
@@ -223,6 +241,10 @@ class TrainingPlan {
   /// Warnings and advice to show with the plan.
   final List<String> notes;
   final DateTime updatedAt;
+
+  double get distanceM => _distanceM ?? goal.meters;
+
+  String get goalLabel => goalName(goal, distanceM);
 
   Iterable<Workout> get allWorkouts => weeks.expand((w) => w.workouts);
 
@@ -258,6 +280,7 @@ class TrainingPlan {
         id: id,
         goal: goal,
         goalTimeS: goalTimeS,
+        distanceM: distanceM,
         startDate: startDate,
         raceDate: raceDate,
         daysPerWeek: daysPerWeek,
@@ -276,6 +299,7 @@ class TrainingPlan {
         'id': id,
         'goal': goal.name,
         'goal_time_s': goalTimeS,
+        'distance_m': distanceM,
         'start_date': dateKey(startDate),
         'race_date': dateKey(raceDate),
         'days_per_week': daysPerWeek,
@@ -290,6 +314,7 @@ class TrainingPlan {
         goal: GoalDistance.values
             .firstWhere((g) => g.name == j['goal'], orElse: () => GoalDistance.fiveK),
         goalTimeS: (j['goal_time_s'] as num?)?.toInt(),
+        distanceM: (j['distance_m'] as num?)?.toDouble(),
         startDate: parseDateKey(j['start_date'] as String),
         raceDate: parseDateKey(j['race_date'] as String),
         daysPerWeek: (j['days_per_week'] as num).toInt(),
