@@ -3,7 +3,7 @@
 A personal running app for Android: it tracks runs like Strava and coaches you like Runna. It is built with Flutter, with Supabase as a free backup.
 
 - **Your training plan, with example weeks:** [docs/TRAINING_PLAN.md](docs/TRAINING_PLAN.md)
-- **Status:** builds, and is tested on small Android emulators after every change. It has not been on a real run yet.
+- **Status:** builds, and is tested on small Android emulators after every change. It has not been on a real run yet. A few percent of starts fail on the Android 10 emulator, and a blank Flutter app does the same there, so try it on a real Android 10 phone before relying on it.
 
 ## Features
 
