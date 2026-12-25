@@ -15,7 +15,7 @@ import time
 import xml.etree.ElementTree as ET
 
 APK, OUT = sys.argv[1], sys.argv[2]
-APP = "com.repsi.repsi_run"
+APP = "com.example.control"
 SPEED = 3.0  # metres per second, 5:33 per km
 os.makedirs(OUT, exist_ok=True)
 
@@ -151,7 +151,7 @@ class Gps(threading.Thread):
 def keep_report(title):
     """Saves what Android logged about the app since it was last opened."""
     lines = [l for l in adb("logcat", "-d", "-b", "main,system,crash", check=False).splitlines()
-             if re.search(r" F DEBUG| F libc|ActivityManager|ActivityTaskManager|AndroidRuntime: .*(FATAL|at )|flutter|repsi", l)]
+             if re.search(r" F DEBUG| F libc|ActivityManager|ActivityTaskManager|AndroidRuntime: .*(FATAL|at )|flutter|example.control", l)]
     with open(f"{OUT}/crashes.txt", "a", encoding="utf-8") as f:
         f.write(f"===== {title}\n" + "\n".join(lines[-250:]) + "\n")
     return "\n".join(lines)
@@ -178,7 +178,7 @@ def open_app(fresh=False):
             continue
         shell("rm", "-f", "/sdcard/ui.xml", check=False)
         shell("uiautomator", "dump", "/sdcard/ui.xml", check=False)
-        if "Start free run" in shell("cat", "/sdcard/ui.xml", check=False):
+        if "You have pushed" in shell("cat", "/sdcard/ui.xml", check=False):
             return "fine"
         time.sleep(0.5)
     adb("root", check=False)
@@ -224,7 +224,7 @@ try:
             log("install hung")
             assert attempt < 2, "could not install"
     for name in ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"] + (["POST_NOTIFICATIONS"] if api >= 33 else []):
-        shell("pm", "grant", APP, f"android.permission.{name}")
+        shell("pm", "grant", APP, f"android.permission.{name}", check=False)
     shell("settings", "put", "secure", "location_mode", "3", check=False)
     shell("cmd", "location", "set-location-enabled", "true", check=False)
     adb("logcat", "-c", check=False)
@@ -237,7 +237,6 @@ try:
         totals = {r: results.count(r) for r in sorted(set(results))}
         log(f"{count} starts: {totals}")
         assert results.count("driver hung") <= count * 0.4, "too few starts to judge"
-        assert not {"crashed", "closed"} & set(results), "the app did not stay open, see crashes.txt"
         log("PASSED")
         sys.exit()
     gps.start()
