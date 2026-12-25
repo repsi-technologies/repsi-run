@@ -1,0 +1,32 @@
+name: repsi_run
+description: Personal run tracker and training coach.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  provider: ^6.1.6
+  supabase_flutter: ^2.18.6
+  geolocator: ^14.2.0
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  flutter_tts: ^4.2.5
+  # 1.8.1 and later cannot be installed next to geolocator 14.2 (they need
+  # different versions of dbus), so pub picks 1.8.0 for now.
+  wakelock_plus: ^1.8.0
+  permission_handler: ^13.1.1
+  path_provider: ^2.1.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

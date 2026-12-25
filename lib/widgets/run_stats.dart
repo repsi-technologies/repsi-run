@@ -1,0 +1,92 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/format.dart';
+import '../core/theme.dart';
+import '../models/run.dart';
+import 'stat_block.dart';
+
+class RunStats extends StatelessWidget {
+  const RunStats({super.key, required this.run});
+
+  final Run run;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 28,
+      runSpacing: 16,
+      children: [
+        StatBlock(label: 'km', value: formatKm(run.distanceM)),
+        StatBlock(label: 'moving time', value: formatDuration(run.movingMs)),
+        StatBlock(label: 'pace per km', value: formatPace(run.avgPaceSecPerKm)),
+        StatBlock(label: 'metres climbed', value: '${run.elevationGainM.round()}'),
+        StatBlock(label: 'calories', value: '${run.calories}'),
+      ],
+    );
+  }
+}
+
+/// One row per kilometre. A longer bar means a faster kilometre.
+class SplitsTable extends StatelessWidget {
+  const SplitsTable({super.key, required this.splits});
+
+  final List<Split> splits;
+
+  @override
+  Widget build(BuildContext context) {
+    if (splits.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final fastest = splits.map((s) => s.paceSecPerKm).reduce((a, b) => math.min(a, b));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text('Splits', style: theme.textTheme.titleMedium),
+        ),
+        for (final split in splits)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 64,
+                  child: Text(
+                    split.distanceM >= 999 ? '${split.km} km' : '${formatKm(split.distanceM)} km',
+                  ),
+                ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: split.paceSecPerKm > 0
+                          ? math.min(1.0, fastest / split.paceSecPerKm)
+                          : 0.0,
+                      child: Container(
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          borderRadius:
+                              const BorderRadius.horizontal(right: Radius.circular(4)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 56,
+                  child: Text(
+                    formatPace(split.paceSecPerKm),
+                    textAlign: TextAlign.end,
+                    style: numerals(15),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
