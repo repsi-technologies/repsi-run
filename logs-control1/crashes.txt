@@ -1,0 +1,86 @@
+===== not running. am start said: Starting: Intent { cmp=com.example.control/.MainActivity } Status: ok LaunchState: UNKNOWN (-1) Activity: com.android.launcher3/.Launcher WaitTime: 538 Complete
+12-25 09:32:47.357  1894  2226 I ActivityManager: Force stopping com.example.control appid=10116 user=0: from pid 7158
+12-25 09:32:47.357  1894  2226 I ActivityManager: Killing 7104:com.example.control/u0a116 (adj 0): stop com.example.control
+12-25 09:32:47.361  1894  2226 W ActivityTaskManager: Force removing ActivityRecord{36304df u0 com.example.control/.MainActivity t50 f}: app died, no saved state
+12-25 09:32:47.401  1894  2226 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.control/.MainActivity} from uid 0
+12-25 09:32:47.423  1894  1930 W ActivityManager: setHasOverlayUi called on unknown pid: 7104
+12-25 09:32:47.452  1894  1937 I ActivityManager: Start proc 7168:com.example.control/u0a116 for activity {com.example.control/com.example.control.MainActivity}
+12-25 09:32:47.488  1894  1935 I ActivityTaskManager: Displayed com.example.control/.MainActivity: +19ms
+12-25 09:32:47.487  7168  7168 W RenderThread: type=1400 audit(0.0:225): avc: denied { write } for name="property_service" dev="tmpfs" ino=6844 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.example.control
+12-25 09:32:47.537  7168  7168 W example.control: type=1400 audit(0.0:226): avc: denied { read } for name="max_map_count" dev="proc" ino=25946 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.example.control
+12-25 09:32:47.594  7168  7198 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-25 09:32:47.594  7168  7198 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-25 09:32:47.603  7168  7198 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-25 09:32:47.667  7168  7168 W 1.raster: type=1400 audit(0.0:227): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=6831 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=com.example.control
+12-25 09:32:48.048  1894  1935 I ActivityTaskManager: Fully drawn com.example.control/.MainActivity: +647ms
+12-25 09:32:49.285  1894  3788 I ActivityManager: Force stopping com.example.control appid=10116 user=0: clear data
+12-25 09:32:49.285  1894  3788 I ActivityManager: Killing 7168:com.example.control/u0a116 (adj 0): stop com.example.control
+12-25 09:32:49.285  1894  3788 W ActivityTaskManager: Force removing ActivityRecord{85265b5 u0 com.example.control/.MainActivity t51 f}: app died, no saved state
+12-25 09:32:49.297  1894  1936 I ActivityManager: Force stopping com.example.control appid=10116 user=-1: clearApplicationUserData
+12-25 09:32:49.299  1894  3788 I ConditionProviders: Disallowing condition provider com.example.control
+12-25 09:32:49.323  2865  7225 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.example.control flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-25 09:32:49.324  2865  7225 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.example.control flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-25 09:32:49.361  1894  1930 W ActivityManager: setHasOverlayUi called on unknown pid: 7168
+12-25 09:32:49.393  1894  5160 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.control/.MainActivity} from uid 0
+12-25 09:32:49.414  1894  1937 I ActivityManager: Start proc 7233:com.example.control/u0a116 for activity {com.example.control/com.example.control.MainActivity}
+12-25 09:32:49.447  7233  7233 W RenderThread: type=1400 audit(0.0:228): avc: denied { write } for name="property_service" dev="tmpfs" ino=6844 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.example.control
+12-25 09:32:49.523  7233  7257 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-25 09:32:49.523  7233  7257 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-25 09:32:49.535  7233  7257 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-25 09:32:49.487  7233  7233 W example.control: type=1400 audit(0.0:229): avc: denied { read } for name="max_map_count" dev="proc" ino=25946 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.example.control
+12-25 09:32:49.638  7233  7257 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 7257 (1.raster), pid 7233 (example.control)
+12-25 09:32:49.691  7264  7264 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-25 09:32:49.691  7264  7264 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys'
+12-25 09:32:49.691  7264  7264 F DEBUG   : Revision: '0'
+12-25 09:32:49.691  7264  7264 F DEBUG   : ABI: 'x86_64'
+12-25 09:32:49.692  7264  7264 F DEBUG   : Timestamp: 2026-12-25 09:32:49+0000
+12-25 09:32:49.692  7264  7264 F DEBUG   : pid: 7233, tid: 7257, name: 1.raster  >>> com.example.control <<<
+12-25 09:32:49.692  7264  7264 F DEBUG   : uid: 10116
+12-25 09:32:49.692  7264  7264 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0
+12-25 09:32:49.692  7264  7264 F DEBUG   : Cause: null pointer dereference
+12-25 09:32:49.692  7264  7264 F DEBUG   :     rax 0000000000000000  rbx 0000000000001000  rcx 0000000000000000  rdx 0000001210000000
+12-25 09:32:49.692  7264  7264 F DEBUG   :     r8  000079fecca0b580  r9  7000000000000000  r10 000079fecca0b401  r11 000079fecca0b400
+12-25 09:32:49.692  7264  7264 F DEBUG   :     r12 000079fecca02538  r13 000079fecca0d880  r14 000000000000001c  r15 000079fecad8f408
+12-25 09:32:49.692  7264  7264 F DEBUG   :     rdi 000079fecca02680  rsi 0000000000000000
+12-25 09:32:49.692  7264  7264 F DEBUG   :     rbp 000000000000001c  rsp 000079fe8083f220  rip 000079ff58df62c5
+12-25 09:32:49.693  7264  7264 F DEBUG   : 
+12-25 09:32:49.693  7264  7264 F DEBUG   : backtrace:
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #00 pc 00000000000702c5  /apex/com.android.runtime/lib64/bionic/libc.so (extent_recycle+1429) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #01 pc 000000000006fd28  /apex/com.android.runtime/lib64/bionic/libc.so (je_extents_alloc+56) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #02 pc 0000000000059c3c  /apex/com.android.runtime/lib64/bionic/libc.so (arena_bin_malloc_hard+316) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #03 pc 00000000000598b3  /apex/com.android.runtime/lib64/bionic/libc.so (je_arena_tcache_fill_small+323) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #04 pc 0000000000086f01  /apex/com.android.runtime/lib64/bionic/libc.so (je_tcache_alloc_small_hard+17) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #05 pc 000000000004dfb5  /apex/com.android.runtime/lib64/bionic/libc.so (je_malloc+1189) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #06 pc 000000000004a37a  /apex/com.android.runtime/lib64/bionic/libc.so (malloc+26) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #07 pc 0000000000472139  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #08 pc 0000000000b86fc7  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #09 pc 00000000008cab46  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #10 pc 00000000008cb4b6  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #11 pc 000000000089c7c0  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #12 pc 000000000089ae25  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #13 pc 000000000088b433  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #14 pc 000000000086ca14  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #15 pc 0000000000920448  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #16 pc 00000000004885aa  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #17 pc 00000000004882a5  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #18 pc 0000000000487cc4  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #19 pc 0000000000490e33  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #20 pc 000000000091fa49  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #21 pc 00000000004bad94  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #22 pc 00000000004bfa57  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #23 pc 0000000000018a31  /system/lib64/libutils.so (android::Looper::pollInner(int)+961) (BuildId: 20c01acb58e07a2d146da9c81d857370)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #24 pc 00000000000185aa  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+42) (BuildId: 20c01acb58e07a2d146da9c81d857370)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #25 pc 00000000000148e6  /system/lib64/libandroid.so (ALooper_pollOnce+86) (BuildId: 26eb98f8ceac5753d8e064b1b4fdcb46)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #26 pc 00000000004bfb69  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #27 pc 00000000004bd37b  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #28 pc 00000000004bd154  /data/app/com.example.control-dt1T3pLGNyWATCUtew9CQA==/base.apk!libflutter.so (offset 0x1d0c000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #29 pc 0000000000100fce  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+30) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 09:32:49.693  7264  7264 F DEBUG   :       #30 pc 0000000000098fe7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 09:32:49.862  1894  7271 W ActivityTaskManager:   Force finishing activity com.example.control/.MainActivity
+12-25 09:32:49.900  1894  1998 W InputDispatcher: channel '52d4e1a com.example.control/com.example.control.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-25 09:32:49.901  1894  1998 E InputDispatcher: channel '52d4e1a com.example.control/com.example.control.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-25 09:32:49.905  1894  4963 I ActivityManager: Process com.example.control (pid 7233) has died: fore TOP 
+12-25 09:32:49.906  1894  4435 I WindowManager: WIN DEATH: Window{52d4e1a u0 com.example.control/com.example.control.MainActivity}
+12-25 09:32:49.906  1894  4435 W InputDispatcher: Attempted to unregister already unregistered input channel '52d4e1a com.example.control/com.example.control.MainActivity (server)'
+12-25 09:32:49.922  1894  1930 W ActivityManager: setHasOverlayUi called on unknown pid: 7233
+12-25 09:32:50.364  1894  1930 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{a0561ae u0 com.example.control/.MainActivity t-1 f}
