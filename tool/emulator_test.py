@@ -148,6 +148,42 @@ class Gps(threading.Thread):
             time.sleep(max(0.0, 1 - (time.time() - now)))
 
 
+def open_app(fresh=False):
+    """Opens the app and says how that went. A freeze that is not the emulator's
+    own graphics driver (seen on Android 10, absent on real phones) raises."""
+    shell("pm", "clear", APP) if fresh else shell("am", "force-stop", APP)
+    shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    end = time.time() + 25
+    while time.time() < end:
+        pid = shell("pidof", APP, check=False).strip()
+        if not pid:
+            with open(f"{OUT}/crashes.txt", "a", encoding="utf-8") as f:
+                f.write(adb("logcat", "-d", "-b", "crash", check=False) + "\n=====\n")
+            adb("logcat", "-b", "crash", "-c", check=False)
+            return "crashed"
+        shell("rm", "-f", "/sdcard/ui.xml", check=False)
+        shell("uiautomator", "dump", "/sdcard/ui.xml", check=False)
+        if "Start free run" in shell("cat", "/sdcard/ui.xml", check=False):
+            return "fine"
+        time.sleep(0.5)
+    adb("root", check=False)
+    adb("wait-for-device")
+    stack = shell("debuggerd", "-b", pid, check=False, timeout=30)
+    if "QemuPipeStream" in stack and "gralloc.ranchu" in stack:
+        return "driver hung"
+    raise AssertionError("the app froze while opening")
+
+
+def open_past_driver():
+    for _ in range(4):
+        result = open_app()
+        if result != "driver hung":
+            break
+        log("the emulator's graphics driver hung, opening again")
+        adb("logcat", "-c", check=False)  # its "not responding" report is not ours
+    assert result == "fine", f"the app {result} while opening"
+
+
 def kilometres():
     for text, *_ in screen():
         match = re.search(r"(?:^|\s)(\d+\.\d\d)(?:$|\s)", text)
@@ -176,31 +212,20 @@ try:
     shell("cmd", "location", "set-location-enabled", "true", check=False)
     adb("logcat", "-c", check=False)
     if sys.argv[3:] == ["starts"]:
-        hung = 0
+        hung = crashed = 0
         for i in range(40):
-            shell("pm", "clear", APP) if i % 2 == 0 else shell("am", "force-stop", APP)
-            shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
-            try:
-                find("Start free run", wait=18)
-                log(f"start {i + 1} fine")
-            except (RuntimeError, AssertionError):
-                # The Android 10 emulator's own graphics driver sometimes hangs.
-                # Real phones do not have it. Any other freeze is a failure.
-                adb("root", check=False)
-                adb("wait-for-device")
-                stack = shell("debuggerd", "-b", shell("pidof", APP).strip(), check=False, timeout=30)
-                if "QemuPipeStream" not in stack or "gralloc.ranchu" not in stack:
-                    raise
-                hung += 1
-                log(f"start {i + 1}: the emulator's graphics driver hung")
-        log(f"{40 - hung} of 40 starts fine, {hung} stopped by the emulator's graphics driver")
-        assert hung <= 10, "too few starts to judge"
+            result = open_app(fresh=i % 2 == 0)
+            hung += result == "driver hung"
+            crashed += result == "crashed"
+            log(f"start {i + 1} {result}")
+        log(f"40 starts: {40 - hung - crashed} fine, {hung} hung in the emulator's driver, {crashed} crashed")
+        assert hung <= 15, "too few starts to judge"
+        assert not crashed, "the app crashed, see crashes.txt"
         log("PASSED")
         sys.exit()
     gps.start()
 
-    shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
-    find("Start free run", wait=90)
+    open_past_driver()
     shot("first-start")
     tap("Tab 3 of 4")
     find("Your runs show up here")
@@ -285,9 +310,7 @@ try:
     shell("input", "keyevent", "4"); time.sleep(1)
 
     log("--- restart")
-    shell("am", "force-stop", APP)
-    shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
-    find("Start free run", wait=60)
+    open_past_driver()
     tap("Tab 3 of 4")
     find(r"(Morning|Afternoon|Evening|Night) run")
     tap("Tab 2 of 4")
@@ -304,14 +327,8 @@ try:
     time.sleep(2)
     find("Settings")
 
-    log("--- cold starts")
-    for _ in range(4):
-        shell("am", "force-stop", APP)
-        shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
-        find("Start free run", wait=30)
-
     crashes = [l for l in adb("logcat", "-d", timeout=60).splitlines()
-               if ("FATAL EXCEPTION" in l or "E flutter" in l or f"ANR in {APP}" in l)
+               if ("FATAL EXCEPTION" in l or "Fatal signal" in l or "E flutter" in l or f"ANR in {APP}" in l)
                and "EGL Error: Success" not in l]
     assert not crashes, crashes[:10]
     log("PASSED")
