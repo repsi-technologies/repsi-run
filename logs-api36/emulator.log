@@ -1,0 +1,42 @@
+[19:43:56] Android 16 (API 36), 2472 MB RAM, (768, 1280)
+[19:44:16] tapped Tab 3 of 4
+[19:44:20] --- plan
+[19:44:23] tapped Tab 2 of 4
+[19:44:28] tapped Create plan
+[19:44:32] tapped ^Ultra$
+[19:44:39] tapped ^80 km$
+[19:44:44] tapped New to running
+[19:44:49] tapped Some experience
+[19:44:56] filling Weight
+[19:45:03] filling Height
+[19:45:10] filling Your 5K time
+[19:45:20] filling Goal time
+[19:45:29] filling Kilometres you run
+[19:45:39] tapped ^Create plan$
+[19:46:00] tapped ^Weeks
+[19:46:03] --- today
+[19:46:05] tapped Tab 1 of 4
+[19:46:19] tapped Exercises
+[19:46:25] tapped Core strength
+[19:46:30] --- run
+[19:46:34] tapped Start free run
+[19:46:41] tapped ^Start run$
+[19:48:00] app measured 0.22 km, simulated 0.22 km, 0.11 km of it with the screen off
+[19:48:02] tapped ^Finish$
+[19:48:05] tapped ^Finish$
+[19:48:22] tapped ^Save run$
+[19:48:26] tapped Tab 3 of 4
+[19:48:29] tapped (Morning|Afternoon|Evening|Night) run
+[19:48:42] tapped Share GPX file
+[19:48:47] --- restart
+[19:48:54] tapped Tab 3 of 4
+[19:49:00] tapped Tab 2 of 4
+[19:49:05] tapped Tab 4 of 4
+[19:49:12] tapped Tab 1 of 4
+[19:49:23] --- strava
+[19:49:25] tapped ^Settings$
+[19:49:28] tapped Connect with Strava
+[19:49:36] --- dark
+[19:49:44] tapped Tab 2 of 4
+[19:49:48] tapped Tab 4 of 4
+[19:49:49] PASSED

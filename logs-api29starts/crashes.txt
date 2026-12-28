@@ -1,0 +1,175 @@
+===== not running. am start said: Starting: Intent { cmp=com.repsi.repsi_run/.MainActivity } Status: timeout LaunchState: UNKNOWN (-1) Activity: com.repsi.repsi_run/.MainActivity WaitTime: 10070 Complete
+12-28 19:44:12.259  1909  1985 I ActivityManager: Force stopping com.repsi.repsi_run appid=10116 user=0: clear data
+12-28 19:44:12.260  1909  1985 I ActivityManager: Killing 4214:com.repsi.repsi_run/u0a116 (adj 0): stop com.repsi.repsi_run
+12-28 19:44:12.260  1909  1985 W ActivityTaskManager: Force removing ActivityRecord{b4f7cac u0 com.repsi.repsi_run/.MainActivity t15 f}: app died, no saved state
+12-28 19:44:12.288  1909  1938 I ActivityManager: Force stopping com.repsi.repsi_run appid=10116 user=-1: clearApplicationUserData
+12-28 19:44:12.291  1909  1985 I ConditionProviders: Disallowing condition provider com.repsi.repsi_run
+12-28 19:44:12.319  1909  1929 W ActivityManager: setHasOverlayUi called on unknown pid: 4214
+12-28 19:44:12.385  2909  4283 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.repsi.repsi_run flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-28 19:44:12.385  2909  4283 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.repsi.repsi_run flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-28 19:44:12.421  1909  1985 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.repsi.repsi_run/.MainActivity} from uid 2000
+12-28 19:44:12.444  1909  1939 I ActivityManager: Start proc 4289:com.repsi.repsi_run/u0a116 for activity {com.repsi.repsi_run/com.repsi.repsi_run.MainActivity}
+12-28 19:44:12.447  4289  4289 W repsi.repsi_ru: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 19:44:12.560  4289  4289 W RenderThread: type=1400 audit(0.0:83): avc: denied { write } for name="property_service" dev="tmpfs" ino=6825 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.repsi.repsi_run
+12-28 19:44:12.630  4289  4289 W repsi.repsi_run: type=1400 audit(0.0:84): avc: denied { read } for name="max_map_count" dev="proc" ino=26610 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.repsi.repsi_run
+12-28 19:44:12.681  4289  4313 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-28 19:44:12.681  4289  4313 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-28 19:44:12.691  4289  4313 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-28 19:44:12.790  4289  4289 W 1.raster: type=1400 audit(0.0:85): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=6812 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=com.repsi.repsi_run
+12-28 19:44:13.253  1909  1937 I ActivityTaskManager: Fully drawn com.repsi.repsi_run/.MainActivity: +834ms
+12-28 19:44:13.425  1909  1937 I ActivityTaskManager: Displayed com.repsi.repsi_run/.MainActivity: +1s4ms
+12-28 19:44:14.900  1909  4211 I ActivityManager: Force stopping com.repsi.repsi_run appid=10116 user=0: from pid 4351
+12-28 19:44:14.900  1909  4211 I ActivityManager: Killing 4289:com.repsi.repsi_run/u0a116 (adj 0): stop com.repsi.repsi_run
+12-28 19:44:14.905  1909  4211 W ActivityTaskManager: Force removing ActivityRecord{90d8f07 u0 com.repsi.repsi_run/.MainActivity t16 f}: app died, no saved state
+12-28 19:44:14.941  1909  1929 W ActivityManager: setHasOverlayUi called on unknown pid: 4289
+12-28 19:44:15.019  1909  2767 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.repsi.repsi_run/.MainActivity} from uid 2000
+12-28 19:44:15.070  1909  1939 I ActivityManager: Start proc 4361:com.repsi.repsi_run/u0a116 for activity {com.repsi.repsi_run/com.repsi.repsi_run.MainActivity}
+12-28 19:44:15.076  4361  4361 W repsi.repsi_ru: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 19:44:15.140  4361  4361 W RenderThread: type=1400 audit(0.0:89): avc: denied { write } for name="property_service" dev="tmpfs" ino=6825 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.repsi.repsi_run
+12-28 19:44:15.210  4361  4361 W repsi.repsi_run: type=1400 audit(0.0:90): avc: denied { read } for name="max_map_count" dev="proc" ino=26610 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.repsi.repsi_run
+12-28 19:44:15.247  4361  4386 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-28 19:44:15.247  4361  4386 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-28 19:44:15.260  4361  4386 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-28 19:44:25.024  1909  1929 W ActivityTaskManager: Launch timeout has expired, giving up wake lock!
+12-28 19:44:35.256  1909  1938 W ActivityManager: Timeout executing service: ServiceRecord{2920843 u0 com.repsi.repsi_run/com.baseflow.geolocator.GeolocatorLocationService}
+12-28 19:44:35.264  1909  1938 I ActivityManager: dumpStackTraces pids={2072=true, 2343=true, 2387=true, 2434=true, 2637=true, 2664=true, 2824=true, 2909=true, 2945=true, 3012=true, 3055=true, 3115=true, 3231=true, 3254=true, 3282=true, 3321=true, 3360=true, 3383=true, 3404=true, 3464=true, 4141=true} nativepids=[1576, 1711, 1720, 1756, 1757, 1763, 1764, 1765, 1766, 1767, 1773, 1776]
+12-28 19:44:35.513  1909  1938 I ActivityManager: Skipping next CPU consuming process, not a java proc: 4361
+12-28 19:44:35.513  1909  1938 I ActivityManager: Skipping next CPU consuming process, not a java proc: 1909
+12-28 19:44:35.514  1909  1938 I ActivityManager: Dumping to /data/anr/anr_2026-12-28-19-44-35-513
+12-28 19:44:35.514  1909  1938 I ActivityManager: Collecting stacks for pid 4361
+12-28 19:44:35.515  4361  4370 I repsi.repsi_ru: Thread[2,tid=4370,WaitingInMainSignalCatcherLoop,Thread*=0x785f95e00000,peer=0x12c42e30,"Signal Catcher"]: reacting to signal 3
+12-28 19:44:35.515  4361  4370 I repsi.repsi_ru: 
+12-28 19:44:35.521  4361  4370 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 4370 (Signal Catcher), pid 4361 (repsi.repsi_run)
+12-28 19:44:35.541  4553  4553 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-28 19:44:35.541  4553  4553 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys'
+12-28 19:44:35.541  4553  4553 F DEBUG   : Revision: '0'
+12-28 19:44:35.541  4553  4553 F DEBUG   : ABI: 'x86_64'
+12-28 19:44:35.541  4553  4553 F DEBUG   : Timestamp: 2026-12-28 19:44:35+0000
+12-28 19:44:35.541  4553  4553 F DEBUG   : pid: 4361, tid: 4370, name: Signal Catcher  >>> com.repsi.repsi_run <<<
+12-28 19:44:35.541  4553  4553 F DEBUG   : uid: 10116
+12-28 19:44:35.541  4553  4553 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0
+12-28 19:44:35.541  4553  4553 F DEBUG   : Cause: null pointer dereference
+12-28 19:44:35.541  4553  4553 F DEBUG   :     rax 0000000000000000  rbx 0000000000001000  rcx 0000000000000000  rdx 0000001800080200
+12-28 19:44:35.541  4553  4553 F DEBUG   :     r8  00000000fffffffd  r9  7000000000000000  r10 00000000ffffff01  r11 0000000000000004
+12-28 19:44:35.541  4553  4553 F DEBUG   :     r12 0000785f96002538  r13 0000785f9600e780  r14 0000000000000009  r15 0000786025953008
+12-28 19:44:35.541  4553  4553 F DEBUG   :     rdi 0000785f960025e8  rsi 000000000000000c
+12-28 19:44:35.541  4553  4553 F DEBUG   :     rbp 0000000000000009  rsp 0000785f95bff230  rip 0000786022ec82c5
+12-28 19:44:35.546  4553  4553 F DEBUG   : 
+12-28 19:44:35.546  4553  4553 F DEBUG   : backtrace:
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #00 pc 00000000000702c5  /apex/com.android.runtime/lib64/bionic/libc.so (extent_recycle+1429) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #01 pc 000000000006fd28  /apex/com.android.runtime/lib64/bionic/libc.so (je_extents_alloc+56) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #02 pc 0000000000059c3c  /apex/com.android.runtime/lib64/bionic/libc.so (arena_bin_malloc_hard+316) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #03 pc 00000000000598b3  /apex/com.android.runtime/lib64/bionic/libc.so (je_arena_tcache_fill_small+323) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #04 pc 0000000000086f01  /apex/com.android.runtime/lib64/bionic/libc.so (je_tcache_alloc_small_hard+17) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #05 pc 000000000004dfb5  /apex/com.android.runtime/lib64/bionic/libc.so (je_malloc+1189) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #06 pc 000000000004a37a  /apex/com.android.runtime/lib64/bionic/libc.so (malloc+26) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #07 pc 0000000000071469  /system/lib64/libc++.so (operator new(unsigned long)+25) (BuildId: 6e7d445478dfe67181dda7edc9b59365)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #08 pc 000000000004c7c7  /system/lib64/libunwindstack.so (_ZNSt3__16vectorINS_10unique_ptrIN11unwindstack7MapInfoENS_14default_deleteIS3_EEEENS_9allocatorIS6_EEE24__emplace_back_slow_pathIJPS3_EEEvDpOT_+135) (BuildId: 347f0057efad0082b3017e5ff8e580ab)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #09 pc 000000000004c703  /system/lib64/libunwindstack.so (_ZNSt3__110__function6__funcIZN11unwindstack4Maps5ParseEvE3$_0NS_9allocatorIS4_EEFvmmtmmPKcEEclEOmSB_OtSB_SB_OS8_+403) (BuildId: 347f0057efad0082b3017e5ff8e580ab)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #10 pc 0000000000008722  /system/lib64/libmeminfo.so (bool android::procinfo::ReadMapFileContent<std::__1::function<void (unsigned long, unsigned long, unsigned short, unsigned long, unsigned long, char const*)>>(char*, std::__1::function<void (unsigned long, unsigned long, unsigned short, unsigned long, unsigned long, char const*)> const&)+674) (BuildId: a454a0080e59124cb4ea58b41e74937c)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #11 pc 000000000004b18b  /system/lib64/libunwindstack.so (unwindstack::Maps::Parse()+139) (BuildId: 347f0057efad0082b3017e5ff8e580ab)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #12 pc 000000000000f4dd  /system/lib64/libbacktrace.so (UnwindStackMap::Build()+525) (BuildId: 1555b252c27b7180b0ca4b5d2fb1422b)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #13 pc 000000000000fce1  /system/lib64/libbacktrace.so (BacktraceMap::Create(int, bool)+113) (BuildId: 1555b252c27b7180b0ca4b5d2fb1422b)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #14 pc 00000000005bbd79  /apex/com.android.runtime/lib64/libart.so (art::ThreadList::Dump(std::__1::basic_ostream<char, std::__1::char_traits<char>>&, bool)+217) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #15 pc 00000000005bbb98  /apex/com.android.runtime/lib64/libart.so (art::ThreadList::DumpForSigQuit(std::__1::basic_ostream<char, std::__1::char_traits<char>>&)+840) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #16 pc 0000000000562209  /apex/com.android.runtime/lib64/libart.so (art::Runtime::DumpForSigQuit(std::__1::basic_ostream<char, std::__1::char_traits<char>>&)+201) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #17 pc 00000000005763b2  /apex/com.android.runtime/lib64/libart.so (art::SignalCatcher::HandleSigQuit()+1618) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #18 pc 00000000005752c4  /apex/com.android.runtime/lib64/libart.so (art::SignalCatcher::Run(void*)+244) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #19 pc 0000000000100fce  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+30) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:44:35.547  4553  4553 F DEBUG   :       #20 pc 0000000000098fe7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:44:35.739  1909  4560 W ActivityTaskManager:   Force finishing activity com.repsi.repsi_run/.MainActivity
+12-28 19:44:35.750  1909  2000 W InputDispatcher: channel '5faa784 com.repsi.repsi_run/com.repsi.repsi_run.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-28 19:44:35.750  1909  2000 E InputDispatcher: channel '5faa784 com.repsi.repsi_run/com.repsi.repsi_run.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-28 19:44:35.752  1909  3646 I WindowManager: WIN DEATH: Window{5faa784 u0 com.repsi.repsi_run/com.repsi.repsi_run.MainActivity}
+12-28 19:44:35.752  1909  3646 W InputDispatcher: Attempted to unregister already unregistered input channel '5faa784 com.repsi.repsi_run/com.repsi.repsi_run.MainActivity (server)'
+12-28 19:44:35.753  1909  3237 I ActivityManager: Process com.repsi.repsi_run (pid 4361) has died: fore TOP 
+12-28 19:44:35.789  1909  1929 W ActivityManager: setHasOverlayUi called on unknown pid: 4361
+12-28 19:44:35.740  1909  1909 W ActivityManager: type=1400 audit(0.0:115): avc: denied { getpgid } for scontext=u:r:system_server:s0 tcontext=u:r:crash_dump:s0:c116,c256,c512,c768 tclass=process permissive=0 b/73128755
+12-28 19:44:35.740  1909  1909 W ActivityManager: type=1400 audit(0.0:116): avc: denied { getpgid } for scontext=u:r:system_server:s0 tcontext=u:r:crash_dump:s0:c116,c256,c512,c768 tclass=process permissive=0 b/73128755
+12-28 19:44:36.240  1909  1929 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{956ddd5 u0 com.repsi.repsi_run/.MainActivity t-1 f}
+===== not running. am start said: Starting: Intent { cmp=com.repsi.repsi_run/.MainActivity } Status: ok LaunchState: UNKNOWN (-1) Activity: com.android.launcher3/.Launcher WaitTime: 591 Complete
+12-28 19:48:22.714  1909  3237 I ActivityManager: Force stopping com.repsi.repsi_run appid=10116 user=0: from pid 9050
+12-28 19:48:22.715  1909  3237 I ActivityManager: Killing 8989:com.repsi.repsi_run/u0a116 (adj 0): stop com.repsi.repsi_run
+12-28 19:48:22.718  1909  3237 W ActivityTaskManager: Force removing ActivityRecord{454de72 u0 com.repsi.repsi_run/.MainActivity t60 f}: app died, no saved state
+12-28 19:48:22.773  1909  1929 W ActivityManager: setHasOverlayUi called on unknown pid: 8989
+12-28 19:48:22.811  1909  1925 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.repsi.repsi_run/.MainActivity} from uid 0
+12-28 19:48:22.833  1909  1939 I ActivityManager: Start proc 9060:com.repsi.repsi_run/u0a116 for activity {com.repsi.repsi_run/com.repsi.repsi_run.MainActivity}
+12-28 19:48:22.834  9060  9060 W repsi.repsi_ru: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 19:48:22.880  9060  9060 W RenderThread: type=1400 audit(0.0:308): avc: denied { write } for name="property_service" dev="tmpfs" ino=6825 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.repsi.repsi_run
+12-28 19:48:22.971  9060  9083 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-28 19:48:22.971  9060  9083 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-28 19:48:22.920  9060  9060 W repsi.repsi_run: type=1400 audit(0.0:309): avc: denied { read } for name="max_map_count" dev="proc" ino=26610 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.repsi.repsi_run
+12-28 19:48:23.008  9060  9083 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-28 19:48:23.100  9060  9060 W 1.raster: type=1400 audit(0.0:310): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=6812 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=com.repsi.repsi_run
+12-28 19:48:23.435  1909  1937 I ActivityTaskManager: Fully drawn com.repsi.repsi_run/.MainActivity: +623ms
+12-28 19:48:23.603  1909  1937 I ActivityTaskManager: Displayed com.repsi.repsi_run/.MainActivity: +791ms
+12-28 19:48:25.046  1909  3136 I ActivityManager: Force stopping com.repsi.repsi_run appid=10116 user=0: clear data
+12-28 19:48:25.046  1909  3136 I ActivityManager: Killing 9060:com.repsi.repsi_run/u0a116 (adj 0): stop com.repsi.repsi_run
+12-28 19:48:25.048  1909  3136 W ActivityTaskManager: Force removing ActivityRecord{1a77171 u0 com.repsi.repsi_run/.MainActivity t61 f}: app died, no saved state
+12-28 19:48:25.061  1909  1938 I ActivityManager: Force stopping com.repsi.repsi_run appid=10116 user=-1: clearApplicationUserData
+12-28 19:48:25.064  1909  3136 I ConditionProviders: Disallowing condition provider com.repsi.repsi_run
+12-28 19:48:25.096  1909  1929 W ActivityManager: setHasOverlayUi called on unknown pid: 9060
+12-28 19:48:25.119  2909  9127 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.repsi.repsi_run flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-28 19:48:25.120  2909  9127 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.repsi.repsi_run flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-28 19:48:25.156  1909  2907 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.repsi.repsi_run/.MainActivity} from uid 0
+12-28 19:48:25.207  9133  9133 W repsi.repsi_ru: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 19:48:25.212  1909  2681 I ActivityManager: Start proc 9133:com.repsi.repsi_run/u0a116 for activity {com.repsi.repsi_run/com.repsi.repsi_run.MainActivity}
+12-28 19:48:25.270  9133  9133 W RenderThread: type=1400 audit(0.0:311): avc: denied { write } for name="property_service" dev="tmpfs" ino=6825 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.repsi.repsi_run
+12-28 19:48:25.330  9133  9133 W repsi.repsi_run: type=1400 audit(0.0:312): avc: denied { read } for name="max_map_count" dev="proc" ino=26610 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.repsi.repsi_run
+12-28 19:48:25.392  9133  9157 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-28 19:48:25.392  9133  9157 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-28 19:48:25.402  9133  9157 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-28 19:48:25.504  9133  9157 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 9157 (1.raster), pid 9133 (repsi.repsi_run)
+12-28 19:48:25.522  9171  9171 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-28 19:48:25.522  9171  9171 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys'
+12-28 19:48:25.522  9171  9171 F DEBUG   : Revision: '0'
+12-28 19:48:25.522  9171  9171 F DEBUG   : ABI: 'x86_64'
+12-28 19:48:25.522  9171  9171 F DEBUG   : Timestamp: 2026-12-28 19:48:25+0000
+12-28 19:48:25.522  9171  9171 F DEBUG   : pid: 9133, tid: 9157, name: 1.raster  >>> com.repsi.repsi_run <<<
+12-28 19:48:25.522  9171  9171 F DEBUG   : uid: 10116
+12-28 19:48:25.522  9171  9171 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0
+12-28 19:48:25.523  9171  9171 F DEBUG   : Cause: null pointer dereference
+12-28 19:48:25.523  9171  9171 F DEBUG   :     rax 0000000000000000  rbx 0000000000002000  rcx 0000000000000000  rdx 0000001800000040
+12-28 19:48:25.523  9171  9171 F DEBUG   :     r8  00000000fffffffd  r9  7000000000000000  r10 0000000000000001  r11 0000000000000004
+12-28 19:48:25.523  9171  9171 F DEBUG   :     r12 0000785fa0a025f8  r13 0000785fa0b74040  r14 0000000000000006  r15 0000785f49ec0408
+12-28 19:48:25.523  9171  9171 F DEBUG   :     rdi 0000785fa0a02690  rsi 000000000000000d
+12-28 19:48:25.523  9171  9171 F DEBUG   :     rbp 0000000000000006  rsp 0000785f497fac10  rip 0000786022ec82c5
+12-28 19:48:25.523  9171  9171 F DEBUG   : 
+12-28 19:48:25.523  9171  9171 F DEBUG   : backtrace:
+12-28 19:48:25.523  9171  9171 F DEBUG   :       #00 pc 00000000000702c5  /apex/com.android.runtime/lib64/bionic/libc.so (extent_recycle+1429) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:48:25.523  9171  9171 F DEBUG   :       #01 pc 000000000006fd28  /apex/com.android.runtime/lib64/bionic/libc.so (je_extents_alloc+56) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:48:25.523  9171  9171 F DEBUG   :       #02 pc 0000000000059c3c  /apex/com.android.runtime/lib64/bionic/libc.so (arena_bin_malloc_hard+316) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:48:25.523  9171  9171 F DEBUG   :       #03 pc 00000000000598b3  /apex/com.android.runtime/lib64/bionic/libc.so (je_arena_tcache_fill_small+323) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:48:25.523  9171  9171 F DEBUG   :       #04 pc 0000000000086f01  /apex/com.android.runtime/lib64/bionic/libc.so (je_tcache_alloc_small_hard+17) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #05 pc 000000000004dfb5  /apex/com.android.runtime/lib64/bionic/libc.so (je_malloc+1189) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #06 pc 000000000004a37a  /apex/com.android.runtime/lib64/bionic/libc.so (malloc+26) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #07 pc 0000000000472139  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #08 pc 0000000000b86fc7  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #09 pc 0000000000888fc8  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #10 pc 000000000086ca14  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #11 pc 0000000000920448  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #12 pc 00000000004885aa  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #13 pc 00000000004882a5  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #14 pc 0000000000487cc4  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #15 pc 0000000000490e33  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #16 pc 000000000091fa49  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #17 pc 00000000004bad94  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #18 pc 00000000004bfa57  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #19 pc 0000000000018a31  /system/lib64/libutils.so (android::Looper::pollInner(int)+961) (BuildId: 20c01acb58e07a2d146da9c81d857370)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #20 pc 00000000000185aa  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+42) (BuildId: 20c01acb58e07a2d146da9c81d857370)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #21 pc 00000000000148e6  /system/lib64/libandroid.so (ALooper_pollOnce+86) (BuildId: 26eb98f8ceac5753d8e064b1b4fdcb46)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #22 pc 00000000004bfb69  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #23 pc 00000000004bd37b  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #24 pc 00000000004bd154  /data/app/com.repsi.repsi_run-Rpuprep1aP5DtGXb9Celpw==/base.apk!libflutter.so (offset 0x2a98000) (BuildId: 907dc8fb80c7771971ed7701ee7f22b7892563b1)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #25 pc 0000000000100fce  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+30) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:48:25.524  9171  9171 F DEBUG   :       #26 pc 0000000000098fe7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-28 19:48:25.654  1909  9178 W ActivityTaskManager:   Force finishing activity com.repsi.repsi_run/.MainActivity
+12-28 19:48:25.684  1909  2000 W InputDispatcher: channel '99b2e75 com.repsi.repsi_run/com.repsi.repsi_run.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-28 19:48:25.684  1909  2000 E InputDispatcher: channel '99b2e75 com.repsi.repsi_run/com.repsi.repsi_run.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-28 19:48:25.686  1909  3136 I ActivityManager: Process com.repsi.repsi_run (pid 9133) has died: fore TOP 
+12-28 19:48:25.697  1909  2681 I WindowManager: WIN DEATH: Window{99b2e75 u0 com.repsi.repsi_run/com.repsi.repsi_run.MainActivity}
+12-28 19:48:25.697  1909  2681 W InputDispatcher: Attempted to unregister already unregistered input channel '99b2e75 com.repsi.repsi_run/com.repsi.repsi_run.MainActivity (server)'
+12-28 19:48:25.713  1909  1929 W ActivityManager: setHasOverlayUi called on unknown pid: 9133
+12-28 19:48:25.680  1909  1909 W ActivityManager: type=1400 audit(0.0:313): avc: denied { getpgid } for scontext=u:r:system_server:s0 tcontext=u:r:crash_dump:s0:c116,c256,c512,c768 tclass=process permissive=0 b/73128755
+12-28 19:48:25.680  1909  1909 W ActivityManager: type=1400 audit(0.0:314): avc: denied { getpgid } for scontext=u:r:system_server:s0 tcontext=u:r:crash_dump:s0:c116,c256,c512,c768 tclass=process permissive=0 b/73128755
+12-28 19:48:26.156  1909  1929 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{a4673dd u0 com.repsi.repsi_run/.MainActivity t-1 f}
