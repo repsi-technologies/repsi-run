@@ -366,6 +366,7 @@ try:
     shot("progress")
     tap("Tab 1 of 4")
     find("This week", scroll=True)
+    swipe_up()
     shot("this-week")
     swipe_down()
     swipe_down()
