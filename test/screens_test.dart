@@ -4,7 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Split;
 import 'package:provider/provider.dart';
 import 'package:repsi_run/core/format.dart';
 import 'package:repsi_run/core/theme.dart';
