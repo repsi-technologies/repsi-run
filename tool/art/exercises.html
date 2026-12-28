@@ -3,7 +3,7 @@
 // A pose is a hip position, a torso lean (0 = upright, 90 = face down) and
 // where hands and ankles are; knees and elbows are worked out from that.
 const W = 320, H = 200, S = 1.5, FLOOR = 182;
-const INK = '#141414', NEAR = '#FFFFFF', FAR = '#7A7A7A', HOT = '#FF5A1F', LINE = '#3A3A3A';
+const INK = '#0F4A4C', NEAR = '#FFFFFF', FAR = '#8FB3B1', HOT = '#FF6A2B', LINE = '#2F6B6D';
 const LEG = 36, ARM = 26, TORSO = 46;
 const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
 const g = c.getContext('2d', {willReadFrequently: true});
@@ -237,7 +237,7 @@ function icon(px) {
   const k = document.createElement('canvas'); k.width = k.height = px; const x = k.getContext('2d'); x.scale(px / 1024, px / 1024);
   x.fillStyle = '#0A0A0A'; x.beginPath(); x.roundRect(40, 40, 944, 944, 180); x.fill();
   x.fillStyle = '#FFF'; x.fill(new Path2D('M195 281H655A147.500 147.500 0 0 1 692 571L829 742H651L426 462H655A33.500 33.500 0 0 0 655 395H286Z'));
-  x.fillStyle = HOT; x.fill(new Path2D('M195 462H373L598 742H420Z'));
+  x.fillStyle = '#FF5A1F'; x.fill(new Path2D('M195 462H373L598 742H420Z'));
   return k.toDataURL('image/png').split(',')[1];
 }
 const out = {};

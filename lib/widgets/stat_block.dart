@@ -4,7 +4,7 @@ import '../core/theme.dart';
 
 /// A big number with a short label under it.
 class StatBlock extends StatelessWidget {
-  const StatBlock({super.key, required this.label, required this.value, this.size = 30});
+  const StatBlock({super.key, required this.label, required this.value, this.size = 28});
 
   final String label;
   final String value;
@@ -12,13 +12,13 @@ class StatBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurface;
+    final colors = Theme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(value, style: numerals(size, color: color)),
-        Text(label, style: TextStyle(fontSize: 13, color: color.withValues(alpha: 0.7))),
+        Text(value, style: numerals(size, color: colors.onSurface)),
+        Text(label, style: TextStyle(fontSize: 14, color: colors.onSurfaceVariant)),
       ],
     );
   }

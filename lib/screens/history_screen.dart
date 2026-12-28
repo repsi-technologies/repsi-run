@@ -41,17 +41,32 @@ class HistoryScreen extends StatelessWidget {
                 if (item is DateTime) return _MonthHeading(month: item, runs: runs);
                 final run = item as Run;
                 return ListTile(
-                  leading: const Icon(Icons.directions_run),
-                  title: Text(run.title),
+                  leading: const _RunIcon(),
+                  title: Text(run.title, style: Theme.of(context).textTheme.titleMedium),
                   subtitle: Text(
                     '${formatDate(run.startedAt.toLocal())}, ${formatKm(run.distanceM)} km '
                     'in ${formatDuration(run.movingMs)}',
                   ),
-                  trailing: Text(formatPace(run.avgPaceSecPerKm), style: numerals(18)),
+                  trailing: Text(formatPace(run.avgPaceSecPerKm), style: numerals(20)),
                   onTap: () => openScreen(context, RunDetailScreen(runId: run.id)),
                 );
               },
             ),
+    );
+  }
+}
+
+class _RunIcon extends StatelessWidget {
+  const _RunIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: tileRadius),
+      child: Icon(Icons.directions_run, color: colors.onPrimaryContainer),
     );
   }
 }
@@ -69,7 +84,7 @@ class _MonthHeading extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
       child: Text(
         '${monthNames[month.month - 1]} ${month.year}, ${km.toStringAsFixed(1)} km',
-        style: Theme.of(context).textTheme.titleMedium,
+        style: Theme.of(context).textTheme.titleLarge,
       ),
     );
   }

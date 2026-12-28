@@ -58,7 +58,12 @@ class ProgressScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          WeeklyChart(weeks: weeklyTotals(runs, today)),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: WeeklyChart(weeks: weeklyTotals(runs, today)),
+            ),
+          ),
           const SizedBox(height: 24),
           Wrap(
             spacing: 28,
@@ -88,10 +93,10 @@ class ProgressScreen extends StatelessWidget {
             heading('Race predictions'),
             for (final goal in GoalDistance.values)
               if (goal != GoalDistance.custom)
-              row(
-                goal == GoalDistance.ultra ? '50 km ultra' : goal.label,
-                formatDuration((PaceModel.predictSeconds(vdot, goal.meters) * 1000).round()),
-              ),
+                row(
+                  goal == GoalDistance.ultra ? '50 km ultra' : goal.label,
+                  formatDuration((PaceModel.predictSeconds(vdot, goal.meters) * 1000).round()),
+                ),
             Text(
               'Worked out from your strongest run in the last 90 days. If that was an easy '
               'run, you are faster than this. Longer races also need the long runs.',

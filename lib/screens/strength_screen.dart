@@ -74,10 +74,11 @@ class _StrengthScreenState extends State<StrengthScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(routine.title)),
       body: ListView(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         children: [
           for (var i = 0; i < routine.exercises.length; i++)
             Card(
+              margin: const EdgeInsets.only(bottom: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

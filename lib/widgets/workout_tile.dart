@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/format.dart';
+import '../core/theme.dart';
 import '../models/plan.dart';
 
 IconData workoutIcon(WorkoutType type) => switch (type) {
@@ -48,16 +49,20 @@ class WorkoutTile extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: workout.done ? colors.secondary : colors.secondaryContainer,
-          borderRadius: BorderRadius.circular(4),
+          color: workout.done
+              ? colors.primary
+              : workout.type == WorkoutType.race
+                  ? colors.secondaryContainer
+                  : colors.primaryContainer,
+          borderRadius: tileRadius,
         ),
         child: Icon(
           workout.done ? Icons.check : workoutIcon(workout.type),
-          color: workout.done ? colors.onSecondary : colors.tertiary,
+          color: workout.done ? colors.onPrimary : colors.onPrimaryContainer,
           semanticLabel: workout.done ? 'Done' : workout.type.label,
         ),
       ),
-      title: Text(workout.title),
+      title: Text(workout.title, style: Theme.of(context).textTheme.titleMedium),
       subtitle: details.isEmpty ? null : Text(details),
       trailing: const Icon(Icons.chevron_right),
       onTap: onTap,

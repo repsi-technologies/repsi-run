@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/format.dart';
+import '../core/theme.dart';
 import '../models/plan.dart';
 import 'workout_tile.dart';
 
@@ -47,60 +48,63 @@ class _PlanCalendarState extends State<PlanCalendar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Previous month',
-                    icon: const Icon(Icons.chevron_left),
-                    onPressed: () => _moveMonth(-1),
-                  ),
-                  Expanded(
-                    child: Text(
-                      '${monthNames[_month.month - 1]} ${_month.year}',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Next month',
-                    icon: const Icon(Icons.chevron_right),
-                    onPressed: () => _moveMonth(1),
-                  ),
-                ],
-              ),
-              ExcludeSemantics(
-                child: Row(
-                  children: [
-                    for (final name in weekdayNames)
-                      Expanded(
-                        child: Text(
-                          name,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 4),
-              for (var row = 0; row < rows; row++)
+        Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              children: [
                 Row(
                   children: [
-                    for (var column = 0; column < 7; column++)
-                      Expanded(
-                        child: _cell(theme, addDays(first, row * 7 + column), byDay),
+                    IconButton(
+                      tooltip: 'Previous month',
+                      icon: const Icon(Icons.chevron_left),
+                      onPressed: () => _moveMonth(-1),
+                    ),
+                    Expanded(
+                      child: Text(
+                        '${monthNames[_month.month - 1]} ${_month.year}',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium,
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Next month',
+                      icon: const Icon(Icons.chevron_right),
+                      onPressed: () => _moveMonth(1),
+                    ),
                   ],
                 ),
-            ],
+                ExcludeSemantics(
+                  child: Row(
+                    children: [
+                      for (final name in weekdayNames)
+                        Expanded(
+                          child: Text(
+                            name,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                for (var row = 0; row < rows; row++)
+                  Row(
+                    children: [
+                      for (var column = 0; column < 7; column++)
+                        Expanded(
+                          child: _cell(theme, addDays(first, row * 7 + column), byDay),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
           child: Semantics(
             container: true,
             header: true,
@@ -141,7 +145,7 @@ class _PlanCalendarState extends State<PlanCalendar> {
       excludeSemantics: true,
       onTap: () => setState(() => _selected = day),
       child: InkWell(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: tileRadius,
         onTap: () => setState(() => _selected = day),
         child: Container(
           height: 56,
@@ -150,10 +154,10 @@ class _PlanCalendarState extends State<PlanCalendar> {
             color: selected
                 ? colors.primary
                 : race
-                    ? colors.primaryContainer
+                    ? colors.secondaryContainer
                     : null,
             border: isToday ? Border.all(color: colors.secondary, width: 2) : null,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: tileRadius,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -178,7 +182,7 @@ class _PlanCalendarState extends State<PlanCalendar> {
                         color: selected
                             ? foreground
                             : workout.isRun
-                                ? colors.tertiary
+                                ? colors.primary
                                 : colors.onSurfaceVariant,
                       ),
                   ],

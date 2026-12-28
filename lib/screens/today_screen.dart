@@ -10,6 +10,7 @@ import '../tracking/run_controller.dart';
 import '../training/stats.dart';
 import '../widgets/brand.dart';
 import '../widgets/open_screen.dart';
+import '../widgets/track.dart';
 import '../widgets/workout_tile.dart';
 import 'exercises_screen.dart';
 import 'plan_setup_screen.dart';
@@ -29,64 +30,56 @@ class TodayScreen extends StatelessWidget {
     final recovered = app.recovered;
 
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            expandedHeight: 280,
-            backgroundColor: ink,
-            foregroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
-            centerTitle: false,
-            title: const RepsiLogo(height: 34, onDark: true),
-            actions: [
-              IconButton(
-                tooltip: 'Settings',
-                icon: const Icon(Icons.settings),
-                onPressed: () => openScreen(context, const SettingsScreen()),
-              ),
-            ],
-            flexibleSpace: FlexibleSpaceBar(
-              background: _Hero(date: formatDate(today), headline: _headline(app.plan, today)),
-            ),
+      appBar: AppBar(
+        title: const RepsiLogo(height: 34),
+        actions: [
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => openScreen(context, const SettingsScreen()),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.all(16),
-            sliver: SliverList.list(
-              children: [
-                if (recovered != null) _Recovered(run: recovered),
-                if (controller.active)
-                  _RunInProgress(controller: controller)
-                else
-                  FilledButton.icon(
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          if (recovered != null) _Recovered(run: recovered),
+          _TodayPanel(
+            date: formatDate(today),
+            headline: _headline(app.plan, today),
+            action: controller.active
+                ? _RunInProgress(controller: controller)
+                : FilledButton.icon(
                     style: goButtonStyle(),
                     onPressed: () => openScreen(context, const RunScreen()),
                     icon: const Icon(Icons.play_arrow),
                     label: const Text('Start free run'),
                   ),
-                const SizedBox(height: 20),
-                ..._training(context, app, today),
-                const SizedBox(height: 24),
-                _ThisWeek(app: app, today: today),
-                const SizedBox(height: 24),
-                _ExercisesBanner(onTap: () => openScreen(context, const ExercisesScreen())),
-                if (!app.signedIn)
-                  ListTile(
-                    contentPadding: const EdgeInsets.only(top: 8),
-                    leading: const Icon(Icons.cloud_off),
-                    title: const Text('Back up your runs'),
-                    subtitle: const Text('Sign in so a lost phone does not lose your training.'),
-                    onTap: () => openScreen(context, const SettingsScreen()),
-                  ),
-              ],
-            ),
           ),
+          const SizedBox(height: 20),
+          ..._training(context, app, today),
+          const SizedBox(height: 16),
+          _ThisWeek(app: app, today: today),
+          const SizedBox(height: 16),
+          _ExercisesCard(onTap: () => openScreen(context, const ExercisesScreen())),
+          if (!app.signedIn) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                leading: const Icon(Icons.cloud_off),
+                title: const Text('Back up your runs'),
+                subtitle: const Text('Sign in so a lost phone does not lose your training.'),
+                onTap: () => openScreen(context, const SettingsScreen()),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  /// What today is about, shown over the photo.
+  /// What today is about.
   String _headline(TrainingPlan? plan, DateTime today) {
     if (plan == null) return 'What are you training for?';
     if (today.isAfter(plan.raceDate)) return 'Plan finished';
@@ -153,89 +146,88 @@ class TodayScreen extends StatelessWidget {
   }
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero({required this.date, required this.headline});
+/// What today is about, and the button to go.
+class _TodayPanel extends StatelessWidget {
+  const _TodayPanel({required this.date, required this.headline, required this.action});
 
   final String date;
   final String headline;
+  final Widget action;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          'assets/photos/group-run.jpg',
-          fit: BoxFit.cover,
-          alignment: const Alignment(-0.35, 0),
-          excludeFromSemantics: true,
-        ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xCC141414), Color(0x4D141414), Color(0xF2141414)],
-              stops: [0, 0.45, 0.95],
+    return Card(
+      color: panel,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Image.asset(
+            'assets/photos/group-run.jpg',
+            height: 136,
+            fit: BoxFit.cover,
+            alignment: const Alignment(0, -0.3),
+            excludeFromSemantics: true,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(date, style: const TextStyle(color: Colors.white)),
+                Text(
+                  headline,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white),
+                ),
+                const SizedBox(height: 16),
+                action,
+              ],
             ),
           ),
-        ),
-        Positioned(
-          left: 16,
-          right: 16,
-          bottom: 16,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(date, style: const TextStyle(color: Colors.white)),
-              Text(
-                headline,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _ExercisesBanner extends StatelessWidget {
-  const _ExercisesBanner({required this.onTap});
+class _ExercisesCard extends StatelessWidget {
+  const _ExercisesCard({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: EdgeInsets.zero,
-      color: ink,
-      child: Ink.image(
-        image: const AssetImage('assets/photos/stretch.jpg'),
-        height: 150,
-        fit: BoxFit.cover,
-        colorFilter: const ColorFilter.mode(Color(0x73141414), BlendMode.srcATop),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Exercises',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white),
-                ),
-                const Text(
-                  'Warm-up, stretching, leg and core routines.',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ],
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Image.asset(
+              'assets/photos/stretch.jpg',
+              height: 120,
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Exercises', style: Theme.of(context).textTheme.titleLarge),
+                        const Text('Warm-up, stretching, leg and core routines.'),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -251,8 +243,9 @@ class _Recovered extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.read<AppState>();
     return Card(
+      margin: const EdgeInsets.only(bottom: 16),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -286,7 +279,7 @@ class _RunInProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final tracker = controller.tracker;
     return Card(
-      color: ink,
+      color: const Color(0x26FFFFFF),
       child: ListTile(
         textColor: Colors.white,
         iconColor: Colors.white,
@@ -327,10 +320,19 @@ class _ThisWeek extends StatelessWidget {
           excludeSemantics: true,
           child: Column(
             children: [
-              Slash(
-                height: 26,
-                fill: ran ? accent : due ? null : colors.onSurface.withValues(alpha: 0.12),
-                border: due && !ran ? accent : null,
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: ran
+                      ? colors.primary
+                      : due
+                          ? null
+                          : colors.surfaceContainerHighest,
+                  border: due && !ran ? Border.all(color: colors.primary, width: 2) : null,
+                ),
+                child: ran ? Icon(Icons.check, size: 18, color: colors.onPrimary) : null,
               ),
               const SizedBox(height: 4),
               Text(
@@ -345,20 +347,39 @@ class _ThisWeek extends StatelessWidget {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('This week', style: theme.textTheme.titleLarge),
-        const SizedBox(height: 4),
-        Text(
-          planned > 0
-              ? '${done.toStringAsFixed(1)} of ${planned.toStringAsFixed(0)} km'
-              : '${done.toStringAsFixed(1)} km',
-          style: numerals(40),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('This week', style: theme.textTheme.titleLarge),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                if (planned > 0) ...[
+                  Track(progress: done / planned, lane: colors.surfaceContainerHighest),
+                  const SizedBox(width: 16),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('${done.toStringAsFixed(1)} km', style: numerals(36)),
+                      ),
+                      if (planned > 0) Text('of ${planned.toStringAsFixed(0)} km planned'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Row(children: [for (var i = 0; i < 7; i++) day(addDays(start, i))]),
+          ],
         ),
-        const SizedBox(height: 12),
-        Row(children: [for (var i = 0; i < 7; i++) day(addDays(start, i))]),
-      ],
+      ),
     );
   }
 }

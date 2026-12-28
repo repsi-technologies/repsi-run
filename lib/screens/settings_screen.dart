@@ -126,9 +126,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final settings = app.settings;
     final theme = Theme.of(context);
 
-    Widget heading(String text) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-          child: Text(text, style: theme.textTheme.titleMedium),
+    Widget section(String title, List<Widget> children) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+              child: Text(title, style: theme.textTheme.titleLarge),
+            ),
+            Card(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
+              ),
+            ),
+          ],
         );
     Widget toggle(String title, bool value, ValueChanged<bool> onChanged) =>
         SwitchListTile(title: Text(title), value: value, onChanged: onChanged);
@@ -137,117 +152,118 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: [
-          heading('Backup'),
-          if (app.signedIn) ...[
-            ListTile(
-              title: Text('Signed in as ${app.email}'),
-              subtitle: Text(app.syncing ? 'Backing up' : app.syncMessage ?? 'Signed in.'),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  FilledButton(
-                    onPressed: app.syncing ? null : app.syncNow,
-                    child: const Text('Back up now'),
-                  ),
-                  OutlinedButton(onPressed: app.signOut, child: const Text('Sign out')),
-                ],
+          section('Backup', [
+            if (app.signedIn) ...[
+              ListTile(
+                title: Text('Signed in as ${app.email}'),
+                subtitle: Text(app.syncing ? 'Backing up' : app.syncMessage ?? 'Signed in.'),
               ),
-            ),
-          ] else
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    'Use the same email as your Supabase account. The free email service '
-                    'only writes to that address.',
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autocorrect: false,
-                    decoration:
-                        const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
-                      border: OutlineInputBorder(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    FilledButton(
+                      onPressed: app.syncing ? null : app.syncNow,
+                      child: const Text('Back up now'),
                     ),
-                  ),
-                  if (_message != null) ...[
-                    const SizedBox(height: 8),
-                    Text(_message!, style: TextStyle(color: theme.colorScheme.error)),
+                    OutlinedButton(onPressed: app.signOut, child: const Text('Sign out')),
                   ],
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: _busy ? null : () => _account(create: false),
-                    child: const Text('Sign in'),
-                  ),
-                  TextButton(
-                    onPressed: _busy ? null : () => _account(create: true),
-                    child: const Text('Create account'),
-                  ),
-                ],
+                ),
               ),
+            ] else
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Use the same email as your Supabase account. The free email service '
+                      'only writes to that address.',
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      autocorrect: false,
+                      decoration: const InputDecoration(labelText: 'Email'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _password,
+                      obscureText: true,
+                      decoration: const InputDecoration(labelText: 'Password'),
+                    ),
+                    if (_message != null) ...[
+                      const SizedBox(height: 8),
+                      Text(_message!, style: TextStyle(color: theme.colorScheme.error)),
+                    ],
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _busy ? null : () => _account(create: false),
+                      child: const Text('Sign in'),
+                    ),
+                    TextButton(
+                      onPressed: _busy ? null : () => _account(create: true),
+                      child: const Text('Create account'),
+                    ),
+                  ],
+                ),
+              ),
+          ]),
+          section('Strava', [
+            const StravaSection(),
+          ]),
+          section('During a run', [
+            toggle(
+              'Voice coach',
+              settings.voiceCoach,
+              (v) => app.updateSettings(settings.copyWith(voiceCoach: v)),
             ),
-          heading('Strava'),
-          const StravaSection(),
-          heading('During a run'),
-          toggle(
-            'Voice coach',
-            settings.voiceCoach,
-            (v) => app.updateSettings(settings.copyWith(voiceCoach: v)),
-          ),
-          toggle(
-            'Call out every kilometre',
-            settings.kmAnnouncements,
-            (v) => app.updateSettings(settings.copyWith(kmAnnouncements: v)),
-          ),
-          toggle(
-            'Tell me when I am off target pace',
-            settings.paceAlerts,
-            (v) => app.updateSettings(settings.copyWith(paceAlerts: v)),
-          ),
-          toggle(
-            'Pause automatically when I stop',
-            settings.autoPause,
-            (v) => app.updateSettings(settings.copyWith(autoPause: v)),
-          ),
-          toggle(
-            'Keep the screen on',
-            settings.keepScreenOn,
-            (v) => app.updateSettings(settings.copyWith(keepScreenOn: v)),
-          ),
-          heading('You'),
-          ListTile(
-            title: const Text('Weight'),
-            subtitle: Text('${settings.weightKg.toStringAsFixed(0)} kg, used for calories'),
-            onTap: _editWeight,
-          ),
-          ListTile(
-            title: const Text('New shoes'),
-            subtitle: Text(
-              settings.shoeSince == null
-                  ? 'Track how far your shoes have run.'
-                  : 'Now wearing ${settings.shoeName.isEmpty ? 'your current pair' : settings.shoeName}.',
+            toggle(
+              'Call out every kilometre',
+              settings.kmAnnouncements,
+              (v) => app.updateSettings(settings.copyWith(kmAnnouncements: v)),
             ),
-            onTap: _newShoes,
-          ),
-          heading('Phone'),
-          ListTile(
-            title: const Text('Keep tracking with the screen off'),
-            subtitle: const Text('Stops your phone from closing the app to save battery.'),
-            onTap: _allowBackground,
-          ),
+            toggle(
+              'Tell me when I am off target pace',
+              settings.paceAlerts,
+              (v) => app.updateSettings(settings.copyWith(paceAlerts: v)),
+            ),
+            toggle(
+              'Pause automatically when I stop',
+              settings.autoPause,
+              (v) => app.updateSettings(settings.copyWith(autoPause: v)),
+            ),
+            toggle(
+              'Keep the screen on',
+              settings.keepScreenOn,
+              (v) => app.updateSettings(settings.copyWith(keepScreenOn: v)),
+            ),
+          ]),
+          section('You', [
+            ListTile(
+              title: const Text('Weight'),
+              subtitle: Text('${settings.weightKg.toStringAsFixed(0)} kg, used for calories'),
+              onTap: _editWeight,
+            ),
+            ListTile(
+              title: const Text('New shoes'),
+              subtitle: Text(
+                settings.shoeSince == null
+                    ? 'Track how far your shoes have run.'
+                    : 'Now wearing ${settings.shoeName.isEmpty ? 'your current pair' : settings.shoeName}.',
+              ),
+              onTap: _newShoes,
+            ),
+          ]),
+          section('Phone', [
+            ListTile(
+              title: const Text('Keep tracking with the screen off'),
+              subtitle: const Text('Stops your phone from closing the app to save battery.'),
+              onTap: _allowBackground,
+            ),
+          ]),
           const SizedBox(height: 24),
           const Center(child: RepsiLogo()),
           const SizedBox(height: 24),

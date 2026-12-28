@@ -360,7 +360,15 @@ try:
     find(r"(Morning|Afternoon|Evening|Night) run")
     tap("Tab 2 of 4")
     find("80 km ultra plan")
+    tap("Tab 4 of 4")
+    find("Personal bests", scroll=True)
+    swipe_down()
+    shot("progress")
     tap("Tab 1 of 4")
+    find("This week", scroll=True)
+    shot("this-week")
+    swipe_down()
+    swipe_down()
 
     log("--- strava")
     tap("^Settings$")
@@ -371,6 +379,18 @@ try:
     shell("am", "start", "-a", "android.intent.action.VIEW", "-d", "repsirun://strava?outcome=ok")
     time.sleep(2)
     find("Settings")
+
+    if api >= 29:
+        log("--- dark")
+        shell("cmd", "uimode", "night", "yes")
+        time.sleep(3)
+        shot("settings-dark")
+        shell("input", "keyevent", "4"); time.sleep(1)
+        find("Start free run")
+        shot("today-dark")
+        for number, name in ((2, "plan"), (4, "progress")):
+            tap(f"Tab {number} of 4")
+            shot(f"{name}-dark")
 
     crashes = [l for l in adb("logcat", "-d", timeout=60).splitlines()
                if ("FATAL EXCEPTION" in l or "Fatal signal" in l or "E flutter" in l or f"ANR in {APP}" in l)

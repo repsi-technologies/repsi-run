@@ -27,7 +27,6 @@ class _WeeklyChartState extends State<WeeklyChart> {
     final weeks = widget.weeks;
     if (weeks.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final color = theme.colorScheme.secondary;
     final maxKm = weeks.fold(1.0, (double m, w) => math.max(m, w.km));
     final selected = math.min(_selected ?? weeks.length - 1, weeks.length - 1);
     final week = weeks[selected];
@@ -37,9 +36,9 @@ class _WeeklyChartState extends State<WeeklyChart> {
       children: [
         Row(
           children: [
-            Text('${week.km.toStringAsFixed(1)} km', style: numerals(28)),
+            Text('${week.km.toStringAsFixed(1)} km', style: numerals(32)),
             const SizedBox(width: 8),
-            Text('week of ${_day(week.weekStart)}'),
+            Expanded(child: Text('week of ${_day(week.weekStart)}')),
           ],
         ),
         const SizedBox(height: 12),
@@ -58,15 +57,17 @@ class _WeeklyChartState extends State<WeeklyChart> {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => setState(() => _selected = i),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
                         child: Align(
                           alignment: Alignment.bottomCenter,
                           child: Container(
                             height: math.max(2.0, _height * weeks[i].km / maxKm),
                             decoration: BoxDecoration(
-                              color: i == selected ? color : color.withValues(alpha: 0.4),
+                              color: i == selected
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.primaryContainer,
                               borderRadius:
-                                  const BorderRadius.vertical(top: Radius.circular(4)),
+                                  const BorderRadius.vertical(top: Radius.circular(8)),
                             ),
                           ),
                         ),

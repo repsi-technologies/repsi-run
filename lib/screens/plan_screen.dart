@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +10,7 @@ import '../models/plan.dart';
 import '../widgets/brand.dart';
 import '../widgets/open_screen.dart';
 import '../widgets/plan_calendar.dart';
+import '../widgets/track.dart';
 import '../widgets/workout_tile.dart';
 import 'plan_setup_screen.dart';
 import 'workout_screen.dart';
@@ -64,9 +67,9 @@ class _PlanViewState extends State<_PlanView> {
       children: [
         Card(
           margin: const EdgeInsets.all(16),
-          color: ink,
+          color: panel,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: DefaultTextStyle.merge(
               style: const TextStyle(color: Colors.white),
               child: Column(
@@ -80,10 +83,22 @@ class _PlanViewState extends State<_PlanView> {
                   if (goalTime != null) Text('Goal time ${formatDuration(goalTime * 1000)}'),
                   Text('${plan.weeks.length} weeks, ${plan.daysPerWeek} runs a week'),
                   if (daysLeft > 0) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      daysLeft == 1 ? '1 day to go' : '$daysLeft days to go',
-                      style: numerals(28, color: accent),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Track(
+                          progress: daysBetween(plan.startDate, today) /
+                              math.max(1, daysBetween(plan.startDate, plan.raceDate)),
+                          lane: const Color(0x33FFFFFF),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            daysLeft == 1 ? '1 day to go' : '$daysLeft days to go',
+                            style: numerals(28, color: Colors.white),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ],

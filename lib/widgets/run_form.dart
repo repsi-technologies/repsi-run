@@ -51,7 +51,7 @@ class _RunFormState extends State<RunForm> {
         TextField(
           controller: _title,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Title', border: OutlineInputBorder()),
+          decoration: const InputDecoration(labelText: 'Title'),
         ),
         const SizedBox(height: 16),
         const Text('Type of run'),
@@ -81,7 +81,7 @@ class _RunFormState extends State<RunForm> {
           controller: _notes,
           maxLines: 3,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Notes', border: OutlineInputBorder()),
+          decoration: const InputDecoration(labelText: 'Notes'),
         ),
         const SizedBox(height: 16),
         FilledButton(onPressed: _saving ? null : _save, child: Text(widget.saveLabel)),

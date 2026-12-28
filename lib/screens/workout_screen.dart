@@ -106,7 +106,10 @@ class _ExerciseRow extends StatelessWidget {
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
-      leading: ExerciseGif(name: exercise.name, width: 80),
+      leading: ClipRRect(
+        borderRadius: tileRadius,
+        child: ExerciseGif(name: exercise.name, width: 80),
+      ),
       title: Text(exercise.name),
       subtitle: Text(exercise.cue),
       trailing: Text('${exercise.sets} x ${exercise.reps}'),

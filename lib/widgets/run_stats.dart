@@ -14,16 +14,27 @@ class RunStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 28,
-      runSpacing: 16,
-      children: [
-        StatBlock(label: 'km', value: formatKm(run.distanceM)),
-        StatBlock(label: 'moving time', value: formatDuration(run.movingMs)),
-        StatBlock(label: 'pace per km', value: formatPace(run.avgPaceSecPerKm)),
-        StatBlock(label: 'metres climbed', value: '${run.elevationGainM.round()}'),
-        StatBlock(label: 'calories', value: '${run.calories}'),
-      ],
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            StatBlock(label: 'kilometres', value: formatKm(run.distanceM), size: 56),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 28,
+              runSpacing: 16,
+              children: [
+                StatBlock(label: 'moving time', value: formatDuration(run.movingMs)),
+                StatBlock(label: 'pace per km', value: formatPace(run.avgPaceSecPerKm)),
+                StatBlock(label: 'metres climbed', value: '${run.elevationGainM.round()}'),
+                StatBlock(label: 'calories', value: '${run.calories}'),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -44,7 +55,7 @@ class SplitsTable extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Text('Splits', style: theme.textTheme.titleMedium),
+          child: Text('Splits', style: theme.textTheme.titleLarge),
         ),
         for (final split in splits)
           Padding(
@@ -67,9 +78,8 @@ class SplitsTable extends StatelessWidget {
                       child: Container(
                         height: 10,
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.secondary,
-                          borderRadius:
-                              const BorderRadius.horizontal(right: Radius.circular(4)),
+                          color: theme.colorScheme.primary,
+                          borderRadius: BorderRadius.circular(5),
                         ),
                       ),
                     ),
@@ -80,7 +90,7 @@ class SplitsTable extends StatelessWidget {
                   child: Text(
                     formatPace(split.paceSecPerKm),
                     textAlign: TextAlign.end,
-                    style: numerals(15),
+                    style: numerals(16),
                   ),
                 ),
               ],

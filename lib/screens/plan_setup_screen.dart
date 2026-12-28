@@ -252,7 +252,6 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Distance in kilometres',
                   hintText: '15',
-                  border: OutlineInputBorder(),
                 ),
               ),
             ],
@@ -279,7 +278,6 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                     decoration: const InputDecoration(
                       labelText: 'Weight (kg)',
                       hintText: '68',
-                      border: OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -291,7 +289,6 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                     decoration: const InputDecoration(
                       labelText: 'Height (cm)',
                       hintText: '172',
-                      border: OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -324,7 +321,6 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                   helperText: _estimate == null
                       ? 'A recent time or an honest guess.'
                       : 'Your recent runs suggest $_estimate or faster.',
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 16),
@@ -334,7 +330,6 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                 decoration: InputDecoration(
                   labelText: 'Goal time (optional)',
                   hintText: _goalExample,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 16),
@@ -344,7 +339,6 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Kilometres you run in a normal week',
                   hintText: '10',
-                  border: OutlineInputBorder(),
                 ),
               ),
               heading('Running days a week'),

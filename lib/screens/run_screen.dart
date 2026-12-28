@@ -78,16 +78,7 @@ class _RunScreenState extends State<RunScreen> {
   }
 
   List<Widget> _buttons(RunController c) {
-    final plain = FilledButton.styleFrom(
-      backgroundColor: Colors.white,
-      foregroundColor: ink,
-      minimumSize: const Size.fromHeight(60),
-      textStyle: const TextStyle(
-        fontFamily: 'IBMPlexSans',
-        fontSize: 18,
-        fontWeight: FontWeight.w700,
-      ),
-    );
+    final plain = plainButtonStyle();
     final link = TextButton.styleFrom(foregroundColor: Colors.white);
     final openSettings = c.problem?.openSettings;
 
@@ -151,9 +142,9 @@ class _RunScreenState extends State<RunScreen> {
     final workout = controller.active ? controller.workout : widget.workout;
 
     return Scaffold(
-      backgroundColor: ink,
+      backgroundColor: panel,
       appBar: AppBar(
-        backgroundColor: ink,
+        backgroundColor: panel,
         foregroundColor: Colors.white,
         title: Text(workout?.title ?? 'Free run'),
       ),
@@ -168,7 +159,7 @@ class _RunScreenState extends State<RunScreen> {
                 Expanded(
                   child: ListView(
                     children: [
-                      Text(_statusText(controller), textAlign: TextAlign.center),
+                      Center(child: _Status(text: _statusText(controller))),
                       if (!controller.active && workout != null) ...[
                         const SizedBox(height: 12),
                         Text(workout.description, textAlign: TextAlign.center),
@@ -181,9 +172,12 @@ class _RunScreenState extends State<RunScreen> {
                       if (controller.active) ...[
                         const SizedBox(height: 16),
                         Center(
-                          child: Text(
-                            formatKm(tracker?.distanceM ?? 0),
-                            style: numerals(96, color: Colors.white),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              formatKm(tracker?.distanceM ?? 0),
+                              style: numerals(112, color: Colors.white),
+                            ),
                           ),
                         ),
                         const Center(child: Text('kilometres')),
@@ -204,12 +198,9 @@ class _RunScreenState extends State<RunScreen> {
                       ],
                       if (tracker != null && tracker.points.isNotEmpty) ...[
                         const SizedBox(height: 16),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: SizedBox(
-                            height: 220,
-                            child: RouteMap(points: tracker.points, follow: true),
-                          ),
+                        SizedBox(
+                          height: 220,
+                          child: RouteMap(points: tracker.points, follow: true),
                         ),
                       ],
                     ],
@@ -226,6 +217,24 @@ class _RunScreenState extends State<RunScreen> {
   }
 }
 
+/// GPS and pause messages, set apart from the numbers.
+class _Status extends StatelessWidget {
+  const _Status({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: Color(0x26FFFFFF), borderRadius: cardRadius),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Text(text, textAlign: TextAlign.center),
+      ),
+    );
+  }
+}
+
 class _Figure extends StatelessWidget {
   const _Figure({required this.label, required this.value});
 
@@ -237,8 +246,11 @@ class _Figure extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(value, style: numerals(34, color: Colors.white)),
-          Text(label),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value, style: numerals(34, color: Colors.white)),
+          ),
+          Text(label, textAlign: TextAlign.center),
         ],
       ),
     );
@@ -269,9 +281,9 @@ class _StepPanel extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0x26FFFFFF),
-        borderRadius: BorderRadius.circular(4),
+      decoration: const BoxDecoration(
+        color: Color(0x26FFFFFF),
+        borderRadius: cardRadius,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

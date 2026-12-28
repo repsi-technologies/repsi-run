@@ -171,7 +171,7 @@ Two limits to know about:
 
 ## Look and pictures
 
-The app uses Repsi's logo and its black, white and orange (`lib/core/theme.dart`).
+The app uses Repsi's logo, its teal, white and orange, and its Gabarito and Figtree fonts (`lib/core/theme.dart`).
 The exercise GIFs and the Android 7 icon are drawn by `tool/art/exercises.html`. To change one, edit
 its pose there and run `python tool/art/build.py <path to Edge or Chrome>`.
 Fonts are under the SIL Open Font License (`assets/fonts/OFL.txt`), photo sources are in

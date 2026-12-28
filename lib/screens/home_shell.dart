@@ -45,9 +45,9 @@ class _HomeShellState extends State<HomeShell> {
           selectedIndex: _tab,
           onDestinationSelected: (index) => setState(() => _tab = index),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.today), label: 'Today'),
-            NavigationDestination(icon: Icon(Icons.calendar_month), label: 'Plan'),
-            NavigationDestination(icon: Icon(Icons.history), label: 'Activity'),
+            NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: 'Today'),
+            NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'Plan'),
+            NavigationDestination(icon: Icon(Icons.directions_run), label: 'Activity'),
             NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Progress'),
           ],
         ),

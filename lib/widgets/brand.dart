@@ -22,53 +22,6 @@ class RepsiLogo extends StatelessWidget {
   }
 }
 
-/// The slanted block from the logo, leaning at the same angle.
-class Slash extends StatelessWidget {
-  const Slash({super.key, required this.fill, this.border, this.height = 32});
-
-  final Color? fill;
-  final Color? border;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-        size: Size(double.infinity, height),
-        painter: _SlashPainter(fill, border),
-      );
-}
-
-class _SlashPainter extends CustomPainter {
-  const _SlashPainter(this.fill, this.border);
-
-  final Color? fill;
-  final Color? border;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final lean = size.height * 0.8;
-    if (size.width <= lean) return;
-    final path = Path()
-      ..moveTo(1, 1)
-      ..lineTo(size.width - lean, 1)
-      ..lineTo(size.width - 1, size.height - 1)
-      ..lineTo(lean, size.height - 1)
-      ..close();
-    if (fill != null) canvas.drawPath(path, Paint()..color = fill!);
-    if (border != null) {
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = border!
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SlashPainter old) => old.fill != fill || old.border != border;
-}
-
 /// A looping demonstration of an exercise. It holds still when the phone is set
 /// to remove animations.
 class ExerciseGif extends StatelessWidget {
@@ -109,9 +62,9 @@ class EmptyState extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Card(margin: EdgeInsets.zero, color: ink, child: ExerciseGif(name: 'run')),
+              const Card(color: panel, child: ExerciseGif(name: 'run')),
               const SizedBox(height: 20),
-              Text(text, textAlign: TextAlign.center),
+              Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
               if (action != null) ...[const SizedBox(height: 16), action!],
             ],
           ),

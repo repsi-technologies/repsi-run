@@ -1,7 +1,7 @@
 name: repsi_run
 description: Personal run tracker and training coach.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.13.0
@@ -41,14 +41,14 @@ flutter:
     - assets/photos/stretch.jpg
     - assets/exercises/
   fonts:
-    - family: IBMPlexSans
+    - family: Figtree
       fonts:
-        - asset: assets/fonts/IBMPlexSans-Regular.ttf
-        - asset: assets/fonts/IBMPlexSans-SemiBold.ttf
+        - asset: assets/fonts/Figtree-Regular.ttf
+        - asset: assets/fonts/Figtree-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/IBMPlexSans-Bold.ttf
+        - asset: assets/fonts/Figtree-Bold.ttf
           weight: 700
-    - family: BarlowCondensed
+    - family: Gabarito
       fonts:
-        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+        - asset: assets/fonts/Gabarito-Bold.ttf
           weight: 700

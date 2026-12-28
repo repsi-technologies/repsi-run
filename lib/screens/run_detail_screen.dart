@@ -96,12 +96,12 @@ class _RunDetailScreenState extends State<RunDetailScreen> {
             ),
             const SizedBox(height: 16),
             RunStats(run: run),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             RunSharing(run: run),
             SplitsTable(splits: run.splits),
             if (run.bestEffortsMs.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text('Fastest times in this run', style: theme.textTheme.titleMedium),
+              Text('Fastest times in this run', style: theme.textTheme.titleLarge),
               for (final key in recordDistances.keys)
                 if (run.bestEffortsMs.containsKey(key))
                   ListTile(
