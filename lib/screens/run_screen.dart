@@ -176,7 +176,7 @@ class _RunScreenState extends State<RunScreen> {
                             fit: BoxFit.scaleDown,
                             child: Text(
                               formatKm(tracker?.distanceM ?? 0),
-                              style: numerals(112, color: Colors.white),
+                              style: numerals(96, color: Colors.white),
                             ),
                           ),
                         ),

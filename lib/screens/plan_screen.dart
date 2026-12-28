@@ -93,9 +93,12 @@ class _PlanViewState extends State<_PlanView> {
                         ),
                         const SizedBox(width: 16),
                         Expanded(
-                          child: Text(
-                            daysLeft == 1 ? '1 day to go' : '$daysLeft days to go',
-                            style: numerals(28, color: Colors.white),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('$daysLeft', style: numerals(44, color: Colors.white)),
+                              Text(daysLeft == 1 ? 'day to go' : 'days to go'),
+                            ],
                           ),
                         ),
                       ],

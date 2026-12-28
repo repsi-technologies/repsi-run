@@ -22,14 +22,26 @@ class RunStats extends StatelessWidget {
           children: [
             StatBlock(label: 'kilometres', value: formatKm(run.distanceM), size: 56),
             const SizedBox(height: 16),
-            Wrap(
-              spacing: 28,
-              runSpacing: 16,
+            Row(
               children: [
-                StatBlock(label: 'moving time', value: formatDuration(run.movingMs)),
-                StatBlock(label: 'pace per km', value: formatPace(run.avgPaceSecPerKm)),
-                StatBlock(label: 'metres climbed', value: '${run.elevationGainM.round()}'),
-                StatBlock(label: 'calories', value: '${run.calories}'),
+                Expanded(
+                  child: StatBlock(label: 'moving time', value: formatDuration(run.movingMs)),
+                ),
+                Expanded(
+                  child: StatBlock(label: 'pace per km', value: formatPace(run.avgPaceSecPerKm)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: StatBlock(
+                    label: 'metres climbed',
+                    value: '${run.elevationGainM.round()}',
+                  ),
+                ),
+                Expanded(child: StatBlock(label: 'calories', value: '${run.calories}')),
               ],
             ),
           ],
